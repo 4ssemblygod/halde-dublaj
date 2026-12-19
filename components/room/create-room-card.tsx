@@ -1,0 +1,104 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { Users } from "lucide-react";
+import { roomRequest, saveToken } from "@/lib/room-client";
+
+const inputClass =
+  "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
+export function CreateRoomCard({ clipId }: { clipId: string }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [password, setPassword] = useState("");
+  const [joinCode, setJoinCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const create = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const { code, token } = await roomRequest<{ code: string; token: string }>("", null, {
+        json: { clipId, name, password: password || undefined },
+      });
+      saveToken(code, token);
+      router.push(`/oda/${code}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Oda oluşturulamadı.");
+      setBusy(false);
+    }
+  };
+
+  const join = (event: FormEvent) => {
+    event.preventDefault();
+    const code = joinCode.trim().toUpperCase();
+    if (code) router.push(`/oda/${code}`);
+  };
+
+  return (
+    <section className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 font-heading font-bold">
+            <Users className="size-4" aria-hidden="true" /> Arkadaşlarınla dublaj yap
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Oda aç (en fazla 8 kişi), herkes kendi karakterini seslendirsin; hepiniz hazır olunca otomatik birleşir.
+          </p>
+        </div>
+        {!open && (
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className="h-11 shrink-0 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
+          >
+            Oda Aç
+          </button>
+        )}
+      </div>
+
+      {open && (
+        <form onSubmit={create} className="grid gap-3 sm:grid-cols-2">
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            İsmin
+            <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={24} required />
+          </label>
+          <label className="flex flex-col gap-1.5 text-sm font-semibold">
+            Şifre (isteğe bağlı)
+            <input type="password" className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} minLength={4} maxLength={64} placeholder="Boş bırakırsan herkes katılabilir" />
+          </label>
+          {error && (
+            <p role="alert" className="text-sm text-record sm:col-span-2">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={busy || !name.trim()}
+            className="h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-40 sm:col-span-2"
+          >
+            {busy ? "Oda açılıyor…" : "Odayı Oluştur"}
+          </button>
+        </form>
+      )}
+
+      <form onSubmit={join} className="flex gap-2 border-t border-border pt-4">
+        <input
+          className={`${inputClass} font-mono uppercase tracking-widest`}
+          value={joinCode}
+          onChange={(e) => setJoinCode(e.target.value)}
+          maxLength={6}
+          placeholder="Oda kodu"
+          aria-label="Oda kodu"
+        />
+        <button type="submit" className="h-11 shrink-0 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted">
+          Katıl
+        </button>
+      </form>
+    </section>
+  );
+}

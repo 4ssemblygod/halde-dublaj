@@ -34,7 +34,11 @@ export function ControlPanel({
   onListenTake,
   onNext,
   onMerge,
+  finishLabel = "Otomatik Birleştir ve Önizle",
+  finishDisabled = false,
 }: {
+  finishLabel?: string;
+  finishDisabled?: boolean;
   line: DubLine;
   index: number;
   total: number;
@@ -153,9 +157,9 @@ export function ControlPanel({
           </button>
         </div>
         {allRecorded ? (
-          <button type="button" className={primaryBtn} onClick={onMerge} disabled={locked}>
+          <button type="button" className={primaryBtn} onClick={onMerge} disabled={locked || finishDisabled}>
             <Wand2 className="size-4" aria-hidden="true" />
-            Otomatik Birleştir ve Önizle
+            {finishLabel}
           </button>
         ) : (
           <button type="button" className={primaryBtn} onClick={onNext} disabled={!hasTake || locked || isLast}>
