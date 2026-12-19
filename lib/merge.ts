@@ -7,8 +7,8 @@ export interface DubTake {
 
 export interface MergeOptions {
   videoUrl: string;
+  backgroundUrl?: string;
   takes: DubTake[];
-  originalVolume?: number;
   watermark?: string;
   onProgress?: (ratio: number) => void;
   audioContext?: AudioContext;
@@ -60,6 +60,49 @@ function once(target: EventTarget, event: string) {
 }
 
 /**
+ * Fallback for clips without a separated background stem. Dialogue is usually
+ * mixed to the center (identical in L and R), so the side signal (L - R) keeps
+ * ambience and stereo music while dropping the voice. The center channel is kept
+ * only outside the speech band so bass and high-end effects survive.
+ */
+function connectVoiceRemover(ctx: AudioContext, input: AudioNode, output: AudioNode) {
+  const splitter = ctx.createChannelSplitter(2);
+  input.connect(splitter);
+
+  const invert = ctx.createGain();
+  invert.gain.value = -1;
+  const side = ctx.createGain();
+  side.gain.value = 0.9;
+  splitter.connect(side, 0);
+  splitter.connect(invert, 1);
+  invert.connect(side);
+
+  const mid = ctx.createGain();
+  mid.gain.value = 0.5;
+  splitter.connect(mid, 0);
+  splitter.connect(mid, 1);
+  const low = ctx.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.value = 120;
+  const high = ctx.createBiquadFilter();
+  high.type = "highpass";
+  high.frequency.value = 7000;
+  const midOut = ctx.createGain();
+  midOut.gain.value = 0.6;
+  mid.connect(low).connect(midOut);
+  mid.connect(high).connect(midOut);
+
+  const merger = ctx.createChannelMerger(2);
+  const sideInverted = ctx.createGain();
+  sideInverted.gain.value = -1;
+  side.connect(merger, 0, 0);
+  side.connect(sideInverted).connect(merger, 0, 1);
+  midOut.connect(merger, 0, 0);
+  midOut.connect(merger, 0, 1);
+  merger.connect(output);
+}
+
+/**
  * Renders the clip in real time onto a canvas while mixing the ducked original
  * soundtrack with each recorded take at its timeline offset, and records the
  * combined stream. Runs entirely in the browser; an ffmpeg.wasm or server-side
@@ -67,8 +110,8 @@ function once(target: EventTarget, event: string) {
  */
 export async function mergeDub({
   videoUrl,
+  backgroundUrl,
   takes,
-  originalVolume = 0.12,
   watermark,
   onProgress,
   audioContext,
@@ -94,6 +137,12 @@ export async function mergeDub({
       buffer: await ctx.decodeAudioData(await take.blob.arrayBuffer()),
     })),
   );
+  const backgroundBuffer = backgroundUrl
+    ? await fetch(backgroundUrl)
+        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject()))
+        .then((data) => ctx.decodeAudioData(data))
+        .catch(() => null)
+    : null;
 
   const canvas = document.createElement("canvas");
   canvas.width = video.videoWidth || 1280;
@@ -103,9 +152,7 @@ export async function mergeDub({
 
   const destination = ctx.createMediaStreamDestination();
   const source = ctx.createMediaElementSource(video);
-  const originalGain = ctx.createGain();
-  originalGain.gain.value = originalVolume;
-  source.connect(originalGain).connect(destination);
+  if (!backgroundBuffer) connectVoiceRemover(ctx, source, destination);
   const voiceGain = ctx.createGain();
   voiceGain.gain.value = 1;
   voiceGain.connect(destination);
@@ -153,6 +200,13 @@ export async function mergeDub({
   recorder.start(250);
   await video.play();
   const startAt = ctx.currentTime - video.currentTime;
+  if (backgroundBuffer) {
+    const bg = ctx.createBufferSource();
+    bg.buffer = backgroundBuffer;
+    bg.connect(destination);
+    bg.start(ctx.currentTime, video.currentTime);
+    sources.push(bg);
+  }
   for (const { buffer, offset } of buffers) {
     const node = ctx.createBufferSource();
     node.buffer = buffer;

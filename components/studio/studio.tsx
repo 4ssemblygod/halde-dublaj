@@ -53,6 +53,7 @@ function StudioSession({ clip }: { clip: Clip }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const backgroundRef = useRef<HTMLAudioElement | null>(null);
   const stopAtRef = useRef<{ end: number; onEnd?: () => void } | null>(null);
   const rafRef = useRef(0);
 
@@ -82,6 +83,7 @@ function StudioSession({ clip }: { clip: Clip }) {
     stopAtRef.current = null;
     videoRef.current?.pause();
     audioRef.current?.pause();
+    backgroundRef.current?.pause();
   }, []);
 
   const playSegment = useCallback(
@@ -146,7 +148,14 @@ function StudioSession({ clip }: { clip: Clip }) {
       stopAtRef.current = null;
       setPhase("idle");
     };
-    playSegment(take.offset, clip.duration, true).then(() => audio.play().catch(() => setPhase("idle")));
+    const background = clip.backgroundUrl ? new Audio(clip.backgroundUrl) : null;
+    backgroundRef.current = background;
+    if (background) background.currentTime = take.offset;
+    audio.addEventListener("ended", () => background?.pause(), { once: true });
+    playSegment(take.offset, clip.duration, true).then(() => {
+      background?.play().catch(() => {});
+      audio.play().catch(() => setPhase("idle"));
+    });
   };
 
   const beginCountdown = async () => {
@@ -218,6 +227,7 @@ function StudioSession({ clip }: { clip: Clip }) {
     try {
       const output = await mergeDub({
         videoUrl: clip.videoUrl,
+        backgroundUrl: clip.backgroundUrl,
         audioContext,
         watermark: "Halde Dublaj",
         takes: clip.lines.map((l) => ({ blob: takes[l.id].blob, offset: takes[l.id].offset })),

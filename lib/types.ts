@@ -18,6 +18,8 @@ export interface Clip {
   category: Category;
   description: string;
   videoUrl: string;
+  /** Music + effects stem with the original voices removed. */
+  backgroundUrl?: string;
   coverUrl: string;
   duration: number;
   difficulty: Difficulty;
