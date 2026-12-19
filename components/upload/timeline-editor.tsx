@@ -1,9 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, Plus, Square, Trash2 } from "lucide-react";
 import type { DubLine } from "@/lib/types";
-import { cn, createId, formatTimePrecise } from "@/lib/utils";
+import { ALL_SPEAKERS, speakerOf, speakerPositions, summarizeSpeakers } from "@/lib/speakers";
+import { cn, createId, formatTimeCs } from "@/lib/utils";
+import { SpeakerPicker } from "@/components/speaker-picker";
 
 export function validateLines(lines: DubLine[], duration: number) {
   const errors: Record<string, string> = {};
@@ -18,7 +20,7 @@ export function validateLines(lines: DubLine[], duration: number) {
   return errors;
 }
 
-const round = (n: number) => Math.round(n * 10) / 10;
+const round = (n: number) => Math.round(n * 100) / 100;
 const fieldClass =
   "h-9 w-full rounded-md border border-border bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-ring";
 
@@ -40,6 +42,13 @@ export function TimelineEditor({
   const stopAtRef = useRef<number | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState<string | null>(null);
+  const [speakerFilter, setSpeakerFilter] = useState(ALL_SPEAKERS);
+
+  const speakers = useMemo(() => summarizeSpeakers(lines), [lines]);
+  const positions = useMemo(() => speakerPositions(lines), [lines]);
+  const activeSpeaker = speakers.some((s) => s.label === speakerFilter) ? speakerFilter : ALL_SPEAKERS;
+  const matches = (line: DubLine) => activeSpeaker === ALL_SPEAKERS || speakerOf(line) === activeSpeaker;
+  const visibleLines = [...lines].sort((a, b) => a.start - b.start).filter(matches);
 
   useEffect(() => {
     let raf = 0;
@@ -69,7 +78,8 @@ export function TimelineEditor({
       id: createId("r"),
       start,
       end: round(Math.min(duration, start + 2)),
-      character: lines.at(-1)?.character ?? "",
+      character: activeSpeaker !== ALL_SPEAKERS ? activeSpeaker : (lines.at(-1)?.character ?? ""),
+      speaker: activeSpeaker !== ALL_SPEAKERS ? activeSpeaker : lines.at(-1)?.speaker,
       text: "",
     };
     onChange([...lines, line].sort((a, b) => a.start - b.start));
@@ -130,9 +140,10 @@ export function TimelineEditor({
                   setSelected(line.id);
                   if (videoRef.current) videoRef.current.currentTime = line.start;
                 }}
-                title={line.text || "Boş replik"}
+                title={`${speakerOf(line)} · ${formatTimeCs(line.start)}–${formatTimeCs(line.end)} · ${line.text || "Metin yok"}`}
                 className={cn(
-                  "absolute inset-y-1 overflow-hidden rounded px-1.5 text-left text-[11px] leading-10 font-semibold whitespace-nowrap",
+                  "absolute inset-y-1 overflow-hidden rounded px-1.5 text-left text-[11px] leading-10 font-semibold whitespace-nowrap transition-opacity",
+                  !matches(line) && "opacity-25",
                   errors[line.id]
                     ? "bg-record text-record-foreground"
                     : selected === line.id
@@ -144,21 +155,25 @@ export function TimelineEditor({
                   width: `${Math.max(0.5, ((line.end - line.start) / duration) * 100)}%`,
                 }}
               >
-                {line.character || "?"}
+                {speakerOf(line)}
               </button>
             ))}
             <div ref={playheadRef} className="pointer-events-none absolute inset-y-0 w-0.5 bg-foreground" aria-hidden="true" />
           </div>
           <div className="flex justify-between text-xs text-muted-foreground tabular-nums">
-            <span>00:00.0</span>
-            <span>{formatTimePrecise(duration)}</span>
+            <span>00:00.00</span>
+            <span>{formatTimeCs(duration)}</span>
           </div>
         </div>
       </div>
 
+      {speakers.length > 0 && (
+        <SpeakerPicker speakers={speakers} value={activeSpeaker} onChange={setSpeakerFilter} className="sm:max-w-sm" />
+      )}
+
       <div className="flex items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
-          Videoyu repliğin başladığı ana getir, sonra “Replik Ekle”ye bas.
+          Saniyeleri ve metinleri elle düzeltebilir, eksik repliği “Replik Ekle” ile ekleyebilirsin.
         </p>
         <button
           type="button"
@@ -170,9 +185,9 @@ export function TimelineEditor({
         </button>
       </div>
 
-      {lines.length > 0 && (
+      {visibleLines.length > 0 && (
         <ol className="flex flex-col gap-3">
-          {lines.map((line, i) => (
+          {visibleLines.map((line) => (
             <li
               key={line.id}
               onFocusCapture={() => setSelected(line.id)}
@@ -182,7 +197,14 @@ export function TimelineEditor({
               )}
             >
               <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold tabular-nums">Replik {i + 1}</span>
+                <span className="flex flex-wrap items-baseline gap-x-2 text-sm tabular-nums">
+                  <span className="font-semibold">
+                    {speakerOf(line)} · {positions[line.id]?.index}/{positions[line.id]?.total}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {formatTimeCs(line.start)} – {formatTimeCs(line.end)}
+                  </span>
+                </span>
                 <div className="flex gap-1">
                   <button
                     type="button"
@@ -204,13 +226,13 @@ export function TimelineEditor({
               </div>
               <div className="grid gap-3 sm:grid-cols-[160px_1fr]">
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
-                  Karakter
+                  Konuşmacı / Karakter
                   <input
                     className={fieldClass}
                     value={line.character}
                     maxLength={30}
-                    placeholder="Örn. Tom"
-                    onChange={(e) => update(line.id, { character: e.target.value })}
+                    placeholder="Örn. Konuşmacı 1"
+                    onChange={(e) => update(line.id, { character: e.target.value, speaker: e.target.value })}
                   />
                 </label>
                 <label className="flex flex-col gap-1 text-xs font-medium text-muted-foreground">
@@ -232,7 +254,7 @@ export function TimelineEditor({
                       <input
                         id={`${line.id}-${key}`}
                         type="number"
-                        step={0.1}
+                        step={0.01}
                         min={0}
                         max={round(duration)}
                         className={fieldClass}

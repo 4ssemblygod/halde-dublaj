@@ -7,6 +7,7 @@ import { Menu, Mic, X } from "lucide-react";
 const NAV = [
   { href: "/#klipler", label: "Klipler" },
   { href: "/yukle", label: "Klip Yükle" },
+  { href: "/katalog-aktar", label: "Katalog Aktar" },
   { href: "/#nasil-calisir", label: "Nasıl Çalışır?" },
   { href: "/studyom", label: "Profilim / Stüdyom" },
 ];

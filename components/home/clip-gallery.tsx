@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { CATEGORIES, type Category, type Clip } from "@/lib/types";
 import { useUserClips } from "@/lib/clip-store";
+import { useCatalogClips } from "@/lib/catalog/client";
 import { cn } from "@/lib/utils";
 import { ClipCard } from "./clip-card";
 
@@ -12,12 +13,13 @@ const FILTERS: Filter[] = ["Tümü", ...CATEGORIES];
 
 export function ClipGallery({ sampleClips }: { sampleClips: Clip[] }) {
   const userClips = useUserClips();
+  const { clips: catalogClips } = useCatalogClips();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("Tümü");
 
   const clips = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr");
-    return [...userClips, ...sampleClips].filter((clip) => {
+    return [...userClips, ...catalogClips, ...sampleClips].filter((clip) => {
       if (filter !== "Tümü" && clip.category !== filter) return false;
       if (!q) return true;
       const haystack = [clip.title, clip.description, ...clip.lines.map((l) => `${l.character} ${l.text}`)]
@@ -25,7 +27,7 @@ export function ClipGallery({ sampleClips }: { sampleClips: Clip[] }) {
         .toLocaleLowerCase("tr");
       return haystack.includes(q);
     });
-  }, [query, filter, userClips, sampleClips]);
+  }, [query, filter, userClips, catalogClips, sampleClips]);
 
   return (
     <section id="klipler" className="scroll-mt-16">
