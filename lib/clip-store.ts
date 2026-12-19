@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useCatalogClips } from "./catalog/client";
 import { getSampleClip } from "./clips";
 import type { Clip, DubResult } from "./types";
 
@@ -28,6 +29,11 @@ export function addUserClip(clip: Clip) {
   emit();
 }
 
+export function updateUserClip(id: string, patch: Partial<Clip>) {
+  userClips = userClips.map((clip) => (clip.id === id ? { ...clip, ...patch } : clip));
+  emit();
+}
+
 export function addDub(dub: DubResult) {
   dubs = [dub, ...dubs];
   emit();
@@ -50,6 +56,16 @@ export function useDubs() {
 }
 
 export function useClip(id: string) {
+  return useClipLookup(id).clip;
+}
+
+/** Resolves a clip from samples, this session's uploads, or the imported catalog. */
+export function useClipLookup(id: string) {
   const clips = useUserClips();
-  return getSampleClip(id) ?? clips.find((clip) => clip.id === id);
+  const local = getSampleClip(id) ?? clips.find((clip) => clip.id === id);
+  const catalog = useCatalogClips(!local);
+  return {
+    clip: local ?? catalog.clips.find((clip) => clip.id === id),
+    loading: !local && catalog.isLoading,
+  };
 }

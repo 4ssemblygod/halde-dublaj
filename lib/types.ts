@@ -10,6 +10,25 @@ export interface DubLine {
   end: number;
   character: string;
   text: string;
+  /** Diarized speaker label, e.g. "Konuşmacı 1". Falls back to `character` when absent. */
+  speaker?: string;
+}
+
+export interface DiarizedSegment {
+  speaker: string;
+  start: number;
+  end: number;
+  text: string;
+  /** 1-based position of this segment within its speaker's lines. */
+  index: number;
+  /** Total number of lines spoken by this speaker. */
+  total: number;
+}
+
+export interface DiarizeResult {
+  provider: "deepgram" | "yerel";
+  speakers: { label: string; count: number }[];
+  segments: DiarizedSegment[];
 }
 
 export interface Clip {
@@ -24,8 +43,10 @@ export interface Clip {
   duration: number;
   difficulty: Difficulty;
   lines: DubLine[];
-  origin: "ornek" | "kullanici";
+  origin: "ornek" | "kullanici" | "katalog";
   credit?: string;
+  /** Original catalog page the clip was imported from. */
+  sourceUrl?: string;
 }
 
 export interface DubResult {

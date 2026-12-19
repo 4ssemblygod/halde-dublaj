@@ -10,6 +10,7 @@ export function VideoStage({
   clip,
   line,
   index,
+  total,
   phase,
   count,
   merging,
@@ -18,6 +19,7 @@ export function VideoStage({
   clip: Clip;
   line: DubLine;
   index: number;
+  total: number;
   phase: Phase;
   count: number;
   merging: number | null;
@@ -76,7 +78,7 @@ export function VideoStage({
           </span>
         )}
         <span className="absolute top-3 right-3 rounded-md bg-background/85 px-2 py-1 text-xs font-medium tabular-nums">
-          Replik {index + 1} / {clip.lines.length}
+          Replik {index + 1} / {total}
         </span>
 
         {phase === "countdown" && (

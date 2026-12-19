@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type DragEvent } from "react";
-import { FileVideo, ImageIcon, UploadCloud, X } from "lucide-react";
+import { AudioLines, FileVideo, ImageIcon, Loader2, RefreshCw, UploadCloud, X } from "lucide-react";
 import { addUserClip } from "@/lib/clip-store";
+import { analyzeSpeech } from "@/lib/diarize/client";
+import { linesFromDiarization } from "@/lib/speakers";
 import { CATEGORIES, type Category, type DubLine } from "@/lib/types";
 import { cn, createId, estimateDifficulty } from "@/lib/utils";
 import { TimelineEditor, validateLines } from "./timeline-editor";
@@ -13,6 +15,12 @@ const ACCEPTED_VIDEO = ["video/mp4", "video/webm"];
 
 const inputClass =
   "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring";
+
+type Analysis =
+  | { status: "idle" }
+  | { status: "running" }
+  | { status: "done"; provider: "deepgram" | "yerel"; speakers: number; lines: number }
+  | { status: "error"; message: string };
 
 interface VideoFile {
   url: string;
@@ -62,7 +70,32 @@ export function UploadForm() {
   const [lines, setLines] = useState<DubLine[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [triedSubmit, setTriedSubmit] = useState(false);
+  const [analysis, setAnalysis] = useState<Analysis>({ status: "idle" });
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileRef = useRef<File | null>(null);
+  const analysisRunRef = useRef(0);
+
+  const runAnalysis = async (file: File) => {
+    const run = ++analysisRunRef.current;
+    setAnalysis({ status: "running" });
+    try {
+      const result = await analyzeSpeech(file);
+      if (run !== analysisRunRef.current) return;
+      setLines(linesFromDiarization(result));
+      setAnalysis({
+        status: "done",
+        provider: result.provider,
+        speakers: result.speakers.length,
+        lines: result.segments.length,
+      });
+    } catch (error) {
+      if (run !== analysisRunRef.current) return;
+      setAnalysis({
+        status: "error",
+        message: error instanceof Error ? error.message : "Ses analizi başarısız oldu.",
+      });
+    }
+  };
 
   const handleVideo = async (file: File | undefined) => {
     setVideoError(null);
@@ -81,7 +114,9 @@ export function UploadForm() {
       if (video) URL.revokeObjectURL(video.url);
       setVideo({ url, name: file.name, duration });
       setLines([]);
+      fileRef.current = file;
       if (!title) setTitle(file.name.replace(/\.[^.]+$/, "").slice(0, 80));
+      runAnalysis(file);
     } catch {
       URL.revokeObjectURL(url);
       setVideoError("Video okunamadı. Başka bir dosya dene.");
@@ -273,6 +308,12 @@ export function UploadForm() {
         <h2 id="replik-baslik" className="font-heading text-lg font-bold">
           3. Replikler ve zaman çizelgesi
         </h2>
+        {video && (
+          <AnalysisStatus
+            analysis={analysis}
+            onRetry={() => fileRef.current && runAnalysis(fileRef.current)}
+          />
+        )}
         {video ? (
           <TimelineEditor videoUrl={video.url} duration={video.duration} lines={lines} onChange={setLines} errors={lineErrors} />
         ) : (
@@ -290,12 +331,57 @@ export function UploadForm() {
       <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-6">
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || analysis.status === "running"}
           className="inline-flex h-12 items-center gap-2 rounded-lg bg-primary px-6 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
         >
           {submitting ? "Hazırlanıyor…" : "Kaydet ve Dublajla"}
         </button>
       </div>
     </form>
+  );
+}
+
+function AnalysisStatus({ analysis, onRetry }: { analysis: Analysis; onRetry: () => void }) {
+  if (analysis.status === "idle") return null;
+  const running = analysis.status === "running";
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3",
+        analysis.status === "error" ? "border-record" : "border-border",
+      )}
+    >
+      <p className="flex min-w-0 items-start gap-3 text-sm leading-relaxed">
+        {running ? (
+          <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-primary" aria-hidden="true" />
+        ) : (
+          <AudioLines className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+        )}
+        <span>
+          {running && "Ses kanalı analiz ediliyor: konuşmacılar ayrılıyor, replik saniyeleri ve metinler çıkarılıyor…"}
+          {analysis.status === "done" &&
+            (analysis.lines === 0
+              ? "Klipte konuşma algılanamadı. Replikleri elle ekleyebilirsin."
+              : `${analysis.speakers} konuşmacı ve ${analysis.lines} replik algılandı${
+                  analysis.provider === "yerel"
+                    ? " (yerel analiz: saniyeler ve konuşmacılar hazır, metinleri sen yaz)."
+                    : " (konuşma metne çevrildi)."
+                }`)}
+          {analysis.status === "error" && analysis.message}
+        </span>
+      </p>
+      {!running && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
+        >
+          <RefreshCw className="size-4" aria-hidden="true" />
+          Yeniden analiz et
+        </button>
+      )}
+    </div>
   );
 }

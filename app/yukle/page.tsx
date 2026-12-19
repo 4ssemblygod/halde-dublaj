@@ -12,8 +12,9 @@ export default function UploadPage() {
       <div className="flex flex-col gap-2">
         <h1 className="font-heading text-4xl font-extrabold tracking-tight">Klip Yükle</h1>
         <p className="max-w-2xl leading-relaxed text-pretty text-muted-foreground">
-          Videonu yükle, her repliğin başlangıç ve bitiş zamanını işaretle. Yüklenen klipler şimdilik bu
-          tarayıcı oturumunda saklanır.
+          Videonu yükle; ses kanalı otomatik analiz edilip konuşmacılar, replik saniyeleri ve metinler
+          çıkarılır. Sonuçları zaman çizelgesinde düzeltebilirsin. Yüklenen klipler şimdilik bu tarayıcı
+          oturumunda saklanır.
         </p>
       </div>
       <UploadForm />

@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { ArrowLeft, Wand2 } from "lucide-react";
-import { addDub, useClip } from "@/lib/clip-store";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { ArrowLeft, AudioLines, Loader2, Wand2 } from "lucide-react";
+import { addDub, updateUserClip, useClipLookup } from "@/lib/clip-store";
+import { analyzeSpeech } from "@/lib/diarize/client";
+import { ALL_SPEAKERS, linesFromDiarization, speakerOf, speakerPositions, summarizeSpeakers } from "@/lib/speakers";
+import { validateLines } from "@/components/upload/timeline-editor";
 import { mergeDub, pickAudioMime } from "@/lib/merge";
-import type { Clip } from "@/lib/types";
+import type { Clip, DubLine } from "@/lib/types";
 import { createId } from "@/lib/utils";
 import { useMicrophone } from "@/hooks/use-microphone";
 import { VideoStage } from "./video-stage";
@@ -20,7 +23,15 @@ export interface Take {
 }
 
 export function Studio({ clipId }: { clipId: string }) {
-  const clip = useClip(clipId);
+  const { clip, loading } = useClipLookup(clipId);
+  if (!clip && loading) {
+    return (
+      <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_380px]">
+        <div className="aspect-video animate-pulse rounded-xl bg-card" />
+        <div className="h-96 animate-pulse rounded-xl bg-card" />
+      </div>
+    );
+  }
   if (!clip) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-24 text-center">
@@ -63,9 +74,21 @@ function StudioSession({ clip }: { clip: Clip }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [count, setCount] = useState(3);
   const [merge, setMerge] = useState<MergeState>({ status: "idle" });
+  const [lines, setLines] = useState<DubLine[]>(() => [...clip.lines].sort((a, b) => a.start - b.start));
+  const [speakerFilter, setSpeakerFilter] = useState(ALL_SPEAKERS);
+  const [detecting, setDetecting] = useState(false);
+  const [detectMessage, setDetectMessage] = useState<string | null>(null);
 
-  const line = clip.lines[index];
-  const allRecorded = clip.lines.every((l) => takes[l.id]);
+  const speakers = useMemo(() => summarizeSpeakers(lines), [lines]);
+  const positions = useMemo(() => speakerPositions(lines), [lines]);
+  const clipDuration = clip.duration || Number.POSITIVE_INFINITY;
+  const lineErrors = useMemo(() => validateLines(lines, clipDuration), [lines, clipDuration]);
+  const activeSpeaker = speakers.some((s) => s.label === speakerFilter) ? speakerFilter : ALL_SPEAKERS;
+  const matchesSpeaker = (l: DubLine) => activeSpeaker === ALL_SPEAKERS || speakerOf(l) === activeSpeaker;
+
+  const line = lines[index] ?? lines[0];
+  const allRecorded = lines.length > 0 && lines.every((l) => takes[l.id]);
+  const hasLineErrors = Object.keys(lineErrors).length > 0;
   const takesRef = useRef(takes);
   useEffect(() => {
     takesRef.current = takes;
@@ -127,7 +150,69 @@ function StudioSession({ clip }: { clip: Clip }) {
     stopPlayback();
     setPhase("idle");
     setIndex(i);
-    seekTo(clip.lines[i].start);
+    if (lines[i]) seekTo(lines[i].start);
+  };
+
+  const persistLines = (next: DubLine[]) => {
+    if (clip.origin === "kullanici") updateUserClip(clip.id, { lines: next });
+  };
+
+  const editLine = (id: string, patch: Partial<DubLine>) => {
+    const activeId = line?.id;
+    const next = lines.map((l) => (l.id === id ? { ...l, ...patch } : l)).sort((a, b) => a.start - b.start);
+    setLines(next);
+    persistLines(next);
+    if ("start" in patch || "end" in patch) {
+      setTakes((prev) => {
+        if (!prev[id]) return prev;
+        URL.revokeObjectURL(prev[id].url);
+        const rest = { ...prev };
+        delete rest[id];
+        return rest;
+      });
+    }
+    const nextIndex = next.findIndex((l) => l.id === activeId);
+    if (nextIndex >= 0) setIndex(nextIndex);
+  };
+
+  const changeSpeaker = (speaker: string) => {
+    setSpeakerFilter(speaker);
+    if (speaker === ALL_SPEAKERS || (line && speakerOf(line) === speaker)) return;
+    const first = lines.findIndex((l) => speakerOf(l) === speaker);
+    if (first >= 0) selectLine(first);
+  };
+
+  const detectLines = async () => {
+    stopPlayback();
+    setPhase("idle");
+    setDetecting(true);
+    setDetectMessage("Ses kanalı analiz ediliyor…");
+    try {
+      const result = await analyzeSpeech(clip.videoUrl);
+      if (result.segments.length === 0) {
+        setDetectMessage("Klipte konuşma algılanamadı.");
+        return;
+      }
+      const next = linesFromDiarization(result);
+      setTakes((prev) => {
+        Object.values(prev).forEach((t) => URL.revokeObjectURL(t.url));
+        return {};
+      });
+      setLines(next);
+      persistLines(next);
+      setSpeakerFilter(ALL_SPEAKERS);
+      setIndex(0);
+      seekTo(next[0].start);
+      setDetectMessage(
+        `${result.speakers.length} konuşmacı, ${result.segments.length} replik algılandı${
+          result.provider === "yerel" ? " (yerel analiz — metinleri düzenleyerek ekle)." : "."
+        }`,
+      );
+    } catch (error) {
+      setDetectMessage(error instanceof Error ? error.message : "Ses analizi başarısız oldu.");
+    } finally {
+      setDetecting(false);
+    }
   };
 
   const listenOriginal = () => {
@@ -215,8 +300,9 @@ function StudioSession({ clip }: { clip: Clip }) {
   const cancelCountdown = () => setPhase("idle");
 
   const goNext = () => {
-    const nextIndex = clip.lines.findIndex((l, i) => i > index && !takes[l.id]);
-    const fallback = Math.min(index + 1, clip.lines.length - 1);
+    const nextIndex = lines.findIndex((l, i) => i > index && !takes[l.id] && matchesSpeaker(l));
+    const after = lines.findIndex((l, i) => i > index && matchesSpeaker(l));
+    const fallback = after >= 0 ? after : index;
     selectLine(nextIndex === -1 ? fallback : nextIndex);
   };
 
@@ -230,7 +316,7 @@ function StudioSession({ clip }: { clip: Clip }) {
         backgroundUrl: clip.backgroundUrl,
         audioContext,
         watermark: "Halde Dublaj",
-        takes: clip.lines.map((l) => ({ blob: takes[l.id].blob, offset: takes[l.id].offset })),
+        takes: lines.map((l) => ({ blob: takes[l.id].blob, offset: takes[l.id].offset })),
         onProgress: (progress) => setMerge({ status: "merging", progress }),
       });
       const url = URL.createObjectURL(output.blob);
@@ -270,6 +356,81 @@ function StudioSession({ clip }: { clip: Clip }) {
   }
 
   const busy = phase === "countdown" || phase === "recording" || merge.status === "merging";
+  const listProps = {
+    lines,
+    activeIndex: index,
+    recorded: takes,
+    disabled: busy,
+    onSelect: selectLine,
+    speakers,
+    speakerFilter: activeSpeaker,
+    onSpeakerChange: changeSpeaker,
+    positions,
+    errors: lineErrors,
+    duration: clipDuration,
+    onEdit: editLine,
+    onDetect: detectLines,
+    detecting,
+    detectMessage,
+  };
+
+  if (!line) {
+    return (
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/#klipler"
+            className="flex size-10 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span className="sr-only">Kliplere dön</span>
+          </Link>
+          <div>
+            <h1 className="font-heading text-2xl font-extrabold tracking-tight">{clip.title}</h1>
+            <p className="text-sm text-muted-foreground">{clip.category} · henüz replik yok</p>
+          </div>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
+            <video
+              ref={videoRef}
+              src={clip.videoUrl}
+              poster={clip.coverUrl}
+              controls
+              playsInline
+              crossOrigin="anonymous"
+              className="aspect-video w-full bg-background"
+            />
+          </div>
+          <div className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5">
+            <h2 className="font-heading text-lg font-bold">Replikleri otomatik çıkar</h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              Klibin ses kanalı analiz edilir; her konuşmacının replikleri sırası, başlangıç–bitiş saniyesi ve
+              metniyle birlikte listelenir.
+            </p>
+            <button
+              type="button"
+              onClick={detectLines}
+              disabled={detecting}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50"
+            >
+              {detecting ? (
+                <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <AudioLines className="size-4" aria-hidden="true" />
+              )}
+              {detecting ? "Algılanıyor…" : "Replikleri algıla"}
+            </button>
+            {detectMessage && (
+              <p role="status" className="text-sm text-muted-foreground">
+                {detectMessage}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
@@ -285,14 +446,14 @@ function StudioSession({ clip }: { clip: Clip }) {
           <div>
             <h1 className="font-heading text-2xl font-extrabold tracking-tight">{clip.title}</h1>
             <p className="text-sm text-muted-foreground">
-              {clip.category} · {clip.lines.length} replik · {clip.difficulty}
+              {clip.category} · {lines.length} replik · {speakers.length} konuşmacı · {clip.difficulty}
             </p>
           </div>
         </div>
         <button
           type="button"
           onClick={runMerge}
-          disabled={!allRecorded || busy}
+          disabled={!allRecorded || hasLineErrors || busy}
           className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Wand2 className="size-4" aria-hidden="true" />
@@ -307,23 +468,18 @@ function StudioSession({ clip }: { clip: Clip }) {
             clip={clip}
             line={line}
             index={index}
+            total={lines.length}
             phase={phase}
             count={count}
             merging={merge.status === "merging" ? merge.progress : null}
           />
-          <LineList
-            lines={clip.lines}
-            activeIndex={index}
-            recorded={takes}
-            disabled={busy}
-            onSelect={selectLine}
-          />
+          <LineList {...listProps} />
         </div>
 
         <ControlPanel
           line={line}
           index={index}
-          total={clip.lines.length}
+          total={lines.length}
           phase={phase}
           hasTake={Boolean(takes[line.id])}
           allRecorded={allRecorded}
