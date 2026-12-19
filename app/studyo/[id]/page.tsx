@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Studio } from "@/components/studio/studio";
 import { getCatalogClips } from "@/lib/catalog-server";
 import { getSampleClip } from "@/lib/clips";
+import { getDublasanaClip } from "@/lib/dublasana-clips";
 
 type Params = Promise<{ id: string }>;
 
@@ -15,7 +16,8 @@ export default function StudioPage({ params }: { params: Params }) {
 
 async function StudioLoader({ params }: { params: Params }) {
   const { id } = await params;
-  const initialClip = getSampleClip(id) ?? (await getCatalogClips()).find((clip) => clip.id === id);
+  const initialClip =
+    getSampleClip(id) ?? getDublasanaClip(id) ?? (await getCatalogClips()).find((clip) => clip.id === id);
   return <Studio clipId={id} initialClip={initialClip} />;
 }
 
