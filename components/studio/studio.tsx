@@ -12,6 +12,20 @@ import { VideoStage } from "./video-stage";
 import { LineList } from "./line-list";
 import { ControlPanel, type Phase } from "./control-panel";
 import { MergeResult } from "./merge-result";
+import { CharacterPicker } from "./character-picker";
+import { CreateRoomCard } from "@/components/room/create-room-card";
+import { WaitPanel } from "@/components/room/wait-panel";
+import type { RemoteTake, RoomState } from "@/lib/room-client";
+
+export interface RoomBinding {
+  code: string;
+  state: RoomState;
+  myCharacters: string[];
+  uploadTake: (lineId: string, blob: Blob) => Promise<void>;
+  setReady: (ready: boolean) => Promise<void>;
+  fetchTakes: () => Promise<RemoteTake[]>;
+  onChangeCharacters: () => void;
+}
 
 export interface Take {
   blob: Blob;
@@ -49,7 +63,7 @@ type MergeState =
   | { status: "done"; url: string; extension: string; mimeType: string }
   | { status: "error"; message: string };
 
-function StudioSession({ clip }: { clip: Clip }) {
+export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -71,8 +85,16 @@ function StudioSession({ clip }: { clip: Clip }) {
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
-  const line = clip.lines[index];
-  const allRecorded = clip.lines.every((l) => takes[l.id]);
+  const characters = [...new Set(clip.lines.map((l) => l.character))];
+  const [selected, setSelected] = useState<string[]>(characters);
+  const [uploads, setUploads] = useState<Record<string, "uploading" | "done" | "error">>({});
+  const autoMerged = useRef(false);
+  const activeCharacters = room ? room.myCharacters : selected;
+  const myLines = clip.lines.filter((l) => activeCharacters.includes(l.character));
+  const line = myLines[index] ?? myLines[0];
+  const allRecorded = myLines.length > 0 && myLines.every((l) => takes[l.id]);
+  const uploadsDone = !room || myLines.every((l) => uploads[l.id] === "done");
+  const me = room?.state.members.find((m) => m.me);
   const takesRef = useRef(takes);
   useEffect(() => {
     takesRef.current = takes;
@@ -134,7 +156,17 @@ function StudioSession({ clip }: { clip: Clip }) {
     stopPlayback();
     setPhase("idle");
     setIndex(i);
-    seekTo(clip.lines[i].start);
+    seekTo(myLines[i].start);
+  };
+
+  const toggleCharacter = (character: string) => {
+    if (phase === "countdown" || phase === "recording") return;
+    stopPlayback();
+    setPhase("idle");
+    setIndex(0);
+    setSelected((prev) =>
+      prev.includes(character) ? (prev.length > 1 ? prev.filter((c) => c !== character) : prev) : [...prev, character],
+    );
   };
 
   const listenOriginal = () => {
@@ -195,6 +227,13 @@ function StudioSession({ clip }: { clip: Clip }) {
         return { ...prev, [lineId]: { blob, url, offset } };
       });
       setPhase("review");
+      if (room) {
+        setUploads((prev) => ({ ...prev, [lineId]: "uploading" }));
+        room
+          .uploadTake(lineId, blob)
+          .then(() => setUploads((prev) => ({ ...prev, [lineId]: "done" })))
+          .catch(() => setUploads((prev) => ({ ...prev, [lineId]: "error" })));
+      }
     };
     recorderRef.current = recorder;
     recorder.start();
@@ -222,22 +261,39 @@ function StudioSession({ clip }: { clip: Clip }) {
   const cancelCountdown = () => setPhase("idle");
 
   const goNext = () => {
-    const nextIndex = clip.lines.findIndex((l, i) => i > index && !takes[l.id]);
-    const fallback = Math.min(index + 1, clip.lines.length - 1);
+    const nextIndex = myLines.findIndex((l, i) => i > index && !takes[l.id]);
+    const fallback = Math.min(index + 1, myLines.length - 1);
     selectLine(nextIndex === -1 ? fallback : nextIndex);
   };
 
-  const runMerge = async () => {
+  const runMerge = async (remote: RemoteTake[] = []) => {
     stopPlayback();
     const audioContext = new AudioContext();
     setMerge({ status: "merging", progress: 0 });
     try {
+      const own = myLines
+        .filter((l) => takes[l.id])
+        .map((l) => ({ lineId: l.id, blob: takes[l.id].blob, offset: takes[l.id].offset }));
+      const ownIds = new Set(own.map((t) => t.lineId));
+      const others = await Promise.all(
+        remote
+          .filter((t) => !ownIds.has(t.lineId))
+          .map(async (t) => {
+            const response = await fetch(t.url);
+            if (!response.ok) throw new Error("Arkadaşlarının kayıtları indirilemedi.");
+            return { lineId: t.lineId, offset: t.offset, blob: await response.blob() };
+          }),
+      );
+      const all = [...own, ...others];
       const output = await mergeDub({
         videoUrl: clip.videoUrl,
         backgroundUrl: clip.backgroundUrl,
         audioContext,
         watermark: "Halde Dublaj",
-        takes: clip.lines.map((l) => ({ blob: takes[l.id].blob, offset: takes[l.id].offset })),
+        takes: all,
+        keepOriginal: clip.lines
+          .filter((l) => !all.some((t) => t.lineId === l.id))
+          .map((l) => ({ start: l.start, end: l.end + 0.25 })),
         onProgress: (progress) => setMerge({ status: "merging", progress }),
       });
       const url = URL.createObjectURL(output.blob);
@@ -261,6 +317,35 @@ function StudioSession({ clip }: { clip: Clip }) {
       audioContext.close().catch(() => {});
     }
   };
+
+  const roomMerge = useEffectEvent(async () => {
+    if (!room) return;
+    try {
+      await runMerge(await room.fetchTakes());
+    } catch (error) {
+      setMerge({ status: "error", message: error instanceof Error ? error.message : "Birleştirme başarısız." });
+    }
+  });
+
+  useEffect(() => {
+    if (!room || !me?.ready || merge.status !== "idle" || autoMerged.current) return;
+    if (room.state.members.every((m) => m.ready)) {
+      autoMerged.current = true;
+      roomMerge();
+    }
+  }, [room, me?.ready, merge.status]);
+
+  const markReady = async (ready = true) => {
+    if (!room) return;
+    try {
+      await room.setReady(ready);
+      if (!ready) setMerge({ status: "idle" });
+    } catch (error) {
+      setMerge({ status: "error", message: error instanceof Error ? error.message : "İşlem başarısız." });
+    }
+  };
+
+  const finish = room ? () => markReady(true) : () => runMerge();
 
   const analyzeClip = async () => {
     setAnalyzing(true);
@@ -291,6 +376,9 @@ function StudioSession({ clip }: { clip: Clip }) {
     setMerge({ status: "idle" });
     setPhase("idle");
     setIndex(0);
+    setUploads({});
+    autoMerged.current = false;
+    room?.setReady(false).catch(() => {});
   };
 
   if (clip.lines.length === 0) {
@@ -324,6 +412,8 @@ function StudioSession({ clip }: { clip: Clip }) {
       </section>
     );
   }
+
+  if (!line) return null;
 
   if (merge.status === "done") {
     return <MergeResult clip={clip} url={merge.url} extension={merge.extension} onRestart={restart} />;
@@ -364,28 +454,57 @@ function StudioSession({ clip }: { clip: Clip }) {
         </div>
         <button
           type="button"
-          onClick={runMerge}
-          disabled={!allRecorded || busy}
+          onClick={finish}
+          disabled={!allRecorded || busy || !uploadsDone || Boolean(room && me?.ready)}
           className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Wand2 className="size-4" aria-hidden="true" />
-          Otomatik Birleştir ve Önizle
+          {room ? "Bitirdim, Hazırım" : "Otomatik Birleştir ve Önizle"}
         </button>
       </div>
+
+      {room && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+          <span>
+            Oda <b className="font-mono tracking-widest">{room.code}</b> · Karakterlerin:{" "}
+            <b>{room.myCharacters.join(", ")}</b>
+          </span>
+          <button
+            type="button"
+            onClick={room.onChangeCharacters}
+            disabled={busy || Boolean(me?.ready)}
+            className="font-semibold text-primary underline underline-offset-4 disabled:opacity-40"
+          >
+            Karakter değiştir
+          </button>
+        </div>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
         <div className="flex min-w-0 flex-col gap-4">
           <VideoStage
             videoRef={videoRef}
-            clip={clip}
+            clip={{ ...clip, lines: myLines }}
             line={line}
-            index={index}
+            index={myLines.indexOf(line)}
             phase={phase}
             count={count}
             merging={merge.status === "merging" ? merge.progress : null}
           />
+          {!room && characters.length > 1 && (
+            <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
+              <div>
+                <h2 className="font-heading font-bold">Hangi karakterleri seslendireceksin?</h2>
+                <p className="text-sm text-muted-foreground">
+                  Seçmediğin karakterlerde orijinal ses olduğu gibi kalır.
+                </p>
+              </div>
+              <CharacterPicker characters={characters} selected={selected} disabled={busy} onToggle={toggleCharacter} />
+            </section>
+          )}
+          {!room && clip.origin !== "kullanici" && <CreateRoomCard clipId={clip.id} />}
           <LineList
-            lines={clip.lines}
+            lines={myLines}
             activeIndex={index}
             recorded={takes}
             disabled={busy}
@@ -393,10 +512,21 @@ function StudioSession({ clip }: { clip: Clip }) {
           />
         </div>
 
+        {room && me?.ready ? (
+          <WaitPanel
+            members={room.state.members}
+            merging={merge.status === "merging"}
+            error={merge.status === "error" ? merge.message : null}
+            onEdit={() => markReady(false)}
+            onMergeNow={() => roomMerge()}
+          />
+        ) : (
         <ControlPanel
+          finishLabel={room ? (uploadsDone ? "Bitirdim, Hazırım" : "Kayıtlar yükleniyor…") : undefined}
+          finishDisabled={!uploadsDone}
           line={line}
-          index={index}
-          total={clip.lines.length}
+          index={myLines.indexOf(line)}
+          total={myLines.length}
           phase={phase}
           hasTake={Boolean(takes[line.id])}
           allRecorded={allRecorded}
@@ -412,8 +542,9 @@ function StudioSession({ clip }: { clip: Clip }) {
           }}
           onListenTake={listenTake}
           onNext={goNext}
-          onMerge={runMerge}
+          onMerge={finish}
         />
+        )}
       </div>
     </div>
   );

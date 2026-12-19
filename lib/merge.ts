@@ -9,6 +9,8 @@ export interface MergeOptions {
   videoUrl: string;
   backgroundUrl?: string;
   takes: DubTake[];
+  /** Time windows where the original voice stays audible (lines nobody dubbed). */
+  keepOriginal?: { start: number; end: number }[];
   watermark?: string;
   onProgress?: (ratio: number) => void;
   audioContext?: AudioContext;
@@ -112,6 +114,7 @@ export async function mergeDub({
   videoUrl,
   backgroundUrl,
   takes,
+  keepOriginal = [],
   watermark,
   onProgress,
   audioContext,
@@ -152,7 +155,14 @@ export async function mergeDub({
 
   const destination = ctx.createMediaStreamDestination();
   const source = ctx.createMediaElementSource(video);
-  if (!backgroundBuffer) connectVoiceRemover(ctx, source, destination);
+  const rawGain = ctx.createGain();
+  rawGain.gain.value = 0;
+  source.connect(rawGain).connect(destination);
+  const processedGain = ctx.createGain();
+  processedGain.connect(destination);
+  if (!backgroundBuffer) connectVoiceRemover(ctx, source, processedGain);
+  const backgroundGain = ctx.createGain();
+  backgroundGain.connect(destination);
   const voiceGain = ctx.createGain();
   voiceGain.gain.value = 1;
   voiceGain.connect(destination);
@@ -203,9 +213,27 @@ export async function mergeDub({
   if (backgroundBuffer) {
     const bg = ctx.createBufferSource();
     bg.buffer = backgroundBuffer;
-    bg.connect(destination);
+    bg.connect(backgroundGain);
     bg.start(ctx.currentTime, video.currentTime);
     sources.push(bg);
+  }
+  const windows = [...keepOriginal]
+    .sort((a, b) => a.start - b.start)
+    .reduce<{ start: number; end: number }[]>((merged, w) => {
+      const last = merged[merged.length - 1];
+      if (last && w.start <= last.end) last.end = Math.max(last.end, w.end);
+      else merged.push({ ...w });
+      return merged;
+    }, []);
+  for (const w of windows) {
+    const on = Math.max(ctx.currentTime, startAt + w.start);
+    const off = Math.max(on, startAt + w.end);
+    rawGain.gain.setValueAtTime(1, on);
+    processedGain.gain.setValueAtTime(0, on);
+    backgroundGain.gain.setValueAtTime(0, on);
+    rawGain.gain.setValueAtTime(0, off);
+    processedGain.gain.setValueAtTime(1, off);
+    backgroundGain.gain.setValueAtTime(1, off);
   }
   for (const { buffer, offset } of buffers) {
     const node = ctx.createBufferSource();
