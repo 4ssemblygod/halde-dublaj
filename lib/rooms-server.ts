@@ -8,7 +8,7 @@ import type { Clip } from "@/lib/types";
 export interface RoomRow {
   id: string;
   code: string;
-  clip_id: string;
+  clip_id: string | null;
   password_hash: string | null;
   password_salt: string | null;
   failed_attempts: number;
@@ -122,6 +122,17 @@ export async function authMember(request: Request, room: RoomRow): Promise<Membe
   return (data as MemberRow | null) ?? null;
 }
 
+export async function isRoomHost(room: RoomRow, member: MemberRow) {
+  const { data } = await db()
+    .from("dub_room_members")
+    .select("id")
+    .eq("room_id", room.id)
+    .order("joined_at")
+    .limit(1)
+    .maybeSingle();
+  return (data as { id: string } | null)?.id === member.id;
+}
+
 export async function checkRoomPassword(room: RoomRow, password: unknown): Promise<"ok" | "locked" | "wrong"> {
   if (!room.password_hash || !room.password_salt) return "ok";
   if (room.locked_until && new Date(room.locked_until).getTime() > Date.now()) return "locked";
@@ -159,6 +170,7 @@ export async function buildRoomState(room: RoomRow, member: MemberRow | null) {
     maxMembers: room.max_members,
     memberCount: members.length,
     me: member?.id ?? null,
+    isHost: Boolean(member && members[0]?.id === member.id),
     members: member
       ? members.map((m) => ({ id: m.id, name: m.name, characters: m.characters, ready: m.ready, me: m.id === member.id }))
       : [],

@@ -12,7 +12,8 @@ export interface RoomMember {
 
 export interface RoomState {
   code: string;
-  clipId: string;
+  clipId: string | null;
+  isHost: boolean;
   hasPassword: boolean;
   maxMembers: number;
   memberCount: number;

@@ -2,7 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RoomView } from "@/components/room/room-view";
-import { getRoomClip, loadRoom } from "@/lib/rooms-server";
+import { SAMPLE_CLIPS } from "@/lib/clips";
+import { getCatalogClips } from "@/lib/catalog-server";
+import { loadRoom } from "@/lib/rooms-server";
 
 export const metadata: Metadata = { title: "Dublaj Odası", robots: { index: false } };
 
@@ -20,8 +22,7 @@ async function RoomLoader({ params }: { params: Params }) {
   const { code } = await params;
   const normalized = code.toUpperCase();
   const room = await loadRoom(normalized);
-  const clip = room ? await getRoomClip(room.clip_id) : null;
-  if (!clip) {
+  if (!room) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-24 text-center">
         <h1 className="font-heading text-3xl font-extrabold">Oda bulunamadı</h1>
@@ -34,5 +35,6 @@ async function RoomLoader({ params }: { params: Params }) {
       </div>
     );
   }
-  return <RoomView code={normalized} clip={clip} />;
+  const clips = [...(await getCatalogClips()), ...SAMPLE_CLIPS];
+  return <RoomView code={normalized} clips={clips} />;
 }

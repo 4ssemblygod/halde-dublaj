@@ -19,10 +19,17 @@ export async function POST(request: Request) {
   if (!name) return jsonError("1–24 karakterlik bir isim yaz.", 400);
   const password = cleanPassword(body.password);
   if (!password.ok) return jsonError("Şifre 4–64 karakter olmalı.", 400);
-  if (typeof body.clipId !== "string" || body.clipId.length > 120) return jsonError("Klip seçilmedi.", 400);
-
-  const clip = await getRoomClip(body.clipId);
-  if (!clip || clip.lines.length === 0) return jsonError("Bu klip için oda açılamıyor.", 404);
+  const maxMembers = Number(body.maxMembers ?? 4);
+  if (!Number.isInteger(maxMembers) || maxMembers < 1 || maxMembers > 8) {
+    return jsonError("Kişi sayısı 1 ile 8 arasında olmalı.", 400);
+  }
+  let clipId: string | null = null;
+  if (body.clipId !== undefined && body.clipId !== null) {
+    if (typeof body.clipId !== "string" || body.clipId.length > 120) return jsonError("Geçersiz klip.", 400);
+    const clip = await getRoomClip(body.clipId);
+    if (!clip || clip.lines.length === 0) return jsonError("Bu klip için oda açılamıyor.", 404);
+    clipId = clip.id;
+  }
 
   const secret = password.value ? await hashPassword(password.value) : null;
 
@@ -32,7 +39,8 @@ export async function POST(request: Request) {
       .from("dub_rooms")
       .insert({
         code,
-        clip_id: clip.id,
+        clip_id: clipId,
+        max_members: maxMembers,
         password_hash: secret?.hash ?? null,
         password_salt: secret?.salt ?? null,
       })

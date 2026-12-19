@@ -8,6 +8,7 @@ import {
   getRoomClip,
   hashToken,
   jsonError,
+  isRoomHost,
   jsonOk,
   loadRoom,
   newToken,
@@ -51,6 +52,19 @@ export async function POST(request: Request, { params }: Ctx) {
 
   const member = await authMember(request, room);
   if (!member) return jsonError("Bu odaya katılmadın.", 401);
+  if (action === "clip") {
+    if (room.clip_id) return jsonError("Bu odanın klibi zaten seçildi.", 409);
+    if (!(await isRoomHost(room, member))) return jsonError("Klibi yalnızca oda sahibi seçebilir.", 403);
+    const body = (await request.json().catch(() => null)) as { clipId?: unknown } | null;
+    if (typeof body?.clipId !== "string" || body.clipId.length > 120) return jsonError("Geçersiz klip.", 400);
+    const picked = await getRoomClip(body.clipId);
+    if (!picked || picked.lines.length === 0) return jsonError("Bu klip seçilemiyor.", 404);
+    const { error } = await db().from("dub_rooms").update({ clip_id: picked.id }).eq("id", room.id).is("clip_id", null);
+    if (error) return jsonError("Klip seçilemedi.", 500);
+    return jsonOk({ ok: true });
+  }
+
+  if (!room.clip_id) return jsonError("Önce klip seçilmeli.", 409);
   const clip = await getRoomClip(room.clip_id);
   if (!clip) return jsonError("Klip bulunamadı.", 404);
 

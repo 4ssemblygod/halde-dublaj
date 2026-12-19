@@ -21,7 +21,7 @@ const inputClass =
 const primaryBtn =
   "inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-40";
 
-export function RoomView({ code, clip }: { code: string; clip: Clip }) {
+export function RoomView({ code, clips }: { code: string; clips: Clip[] }) {
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const [editing, setEditing] = useState(false);
 
@@ -30,6 +30,7 @@ export function RoomView({ code, clip }: { code: string; clip: Clip }) {
   }, [code]);
 
   const { data: state, error, mutate } = useRoomState(code, token);
+  const clip = state?.clipId ? clips.find((c) => c.id === state.clipId) : undefined;
 
   if (error?.status === 404) {
     return (
@@ -46,7 +47,7 @@ export function RoomView({ code, clip }: { code: string; clip: Clip }) {
     return (
       <JoinForm
         code={code}
-        clip={clip}
+        title={clip?.title ?? "Dublaj Odası"}
         state={state}
         onJoined={(newToken) => {
           saveToken(code, newToken);
@@ -58,6 +59,21 @@ export function RoomView({ code, clip }: { code: string; clip: Clip }) {
           setToken(null);
         }}
         staleToken={Boolean(token)}
+      />
+    );
+  }
+
+  if (!state.clipId || !clip) {
+    return (
+      <ClipStep
+        code={code}
+        state={state}
+        clips={clips}
+        token={token}
+        missing={Boolean(state.clipId)}
+        onPicked={async () => {
+          await mutate();
+        }}
       />
     );
   }
@@ -122,14 +138,14 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
 
 function JoinForm({
   code,
-  clip,
+  title,
   state,
   staleToken,
   onJoined,
   onInvalid,
 }: {
   code: string;
-  clip: Clip;
+  title: string;
   state: RoomState;
   staleToken: boolean;
   onJoined: (token: string) => void;
@@ -163,7 +179,7 @@ function JoinForm({
   return (
     <form onSubmit={submit} className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-16">
       <div>
-        <h1 className="font-heading text-2xl font-extrabold">{clip.title}</h1>
+        <h1 className="font-heading text-2xl font-extrabold">{title}</h1>
         <p className="text-sm text-muted-foreground">
           Oda {code} · {state.memberCount} / {state.maxMembers} kişi
         </p>
@@ -189,6 +205,120 @@ function JoinForm({
         {busy ? "Katılınıyor…" : "Odaya Katıl"}
       </button>
     </form>
+  );
+}
+
+function ClipStep({
+  code,
+  state,
+  clips,
+  token,
+  missing,
+  onPicked,
+}: {
+  code: string;
+  state: RoomState;
+  clips: Clip[];
+  token: string;
+  missing: boolean;
+  onPicked: () => Promise<void>;
+}) {
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const pick = async (clipId: string) => {
+    setBusyId(clipId);
+    setError(null);
+    try {
+      await roomRequest(`/${code}/clip`, token, { json: { clipId } });
+      await onPicked();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Klip seçilemedi.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  };
+
+  return (
+    <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-12">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-extrabold">Oda hazır, sıra klipte</h1>
+          <p className="text-sm text-muted-foreground">
+            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} /{" "}
+            {state.maxMembers} kişi{state.hasPassword && " · şifreli"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={copyLink}
+          className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-semibold hover:bg-muted"
+        >
+          {copied ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
+          {copied ? "Kopyalandı" : "Davet linkini kopyala"}
+        </button>
+      </div>
+
+      <div className="rounded-xl border border-border bg-card p-4">
+        <h2 className="mb-2 font-heading font-bold">Odadakiler</h2>
+        <ul className="flex flex-wrap gap-2 text-sm">
+          {state.members.map((m) => (
+            <li key={m.id} className="rounded-full border border-border px-3 py-1 font-semibold">
+              {m.name}
+              {m.me && " (sen)"}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {missing && <p className="text-sm text-record">Seçilen klip bulunamadı.</p>}
+      {state.isHost ? (
+        <div className="flex flex-col gap-3">
+          <h2 className="font-heading font-bold">Dublajı yapılacak klibi seç</h2>
+          {error && (
+            <p role="alert" className="text-sm text-record">
+              {error}
+            </p>
+          )}
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {clips
+              .filter((c) => c.lines.length > 0)
+              .map((c) => (
+                <li key={c.id}>
+                  <button
+                    type="button"
+                    onClick={() => pick(c.id)}
+                    disabled={busyId !== null}
+                    className="flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={c.coverUrl || "/placeholder.svg"} alt="" className="aspect-video w-full object-cover" />
+                    <span className="flex flex-col gap-0.5 p-3">
+                      <span className="font-semibold">{busyId === c.id ? "Seçiliyor…" : c.title}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {c.category} · {c.difficulty} · {new Set(c.lines.map((l) => l.character)).size} karakter
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground">
+          Oda sahibi klibi seçiyor… Seçildiğinde bu ekran otomatik olarak ilerleyecek.
+        </p>
+      )}
+    </section>
   );
 }
 
