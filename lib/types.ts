@@ -1,0 +1,40 @@
+export const CATEGORIES = ["Komedi", "Film/Dizi", "Anime", "Viral", "Oyun"] as const;
+
+export type Category = (typeof CATEGORIES)[number];
+
+export type Difficulty = "Kolay" | "Orta" | "Zor";
+
+export interface DubLine {
+  id: string;
+  start: number;
+  end: number;
+  character: string;
+  text: string;
+}
+
+export interface Clip {
+  id: string;
+  title: string;
+  category: Category;
+  description: string;
+  videoUrl: string;
+  /** Music + effects stem with the original voices removed. */
+  backgroundUrl?: string;
+  coverUrl: string;
+  duration: number;
+  difficulty: Difficulty;
+  lines: DubLine[];
+  origin: "ornek" | "kullanici";
+  credit?: string;
+}
+
+export interface DubResult {
+  id: string;
+  clipId: string;
+  clipTitle: string;
+  coverUrl: string;
+  url: string;
+  mimeType: string;
+  extension: string;
+  createdAt: number;
+}

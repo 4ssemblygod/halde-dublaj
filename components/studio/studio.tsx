@@ -1,0 +1,347 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { ArrowLeft, Wand2 } from "lucide-react";
+import { addDub, useClip } from "@/lib/clip-store";
+import { mergeDub, pickAudioMime } from "@/lib/merge";
+import type { Clip } from "@/lib/types";
+import { createId } from "@/lib/utils";
+import { useMicrophone } from "@/hooks/use-microphone";
+import { VideoStage } from "./video-stage";
+import { LineList } from "./line-list";
+import { ControlPanel, type Phase } from "./control-panel";
+import { MergeResult } from "./merge-result";
+
+export interface Take {
+  blob: Blob;
+  url: string;
+  offset: number;
+}
+
+export function Studio({ clipId }: { clipId: string }) {
+  const clip = useClip(clipId);
+  if (!clip) {
+    return (
+      <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-24 text-center">
+        <h1 className="font-heading text-3xl font-extrabold">Klip bulunamadı</h1>
+        <p className="leading-relaxed text-muted-foreground">
+          Yüklediğin klipler yalnızca bu tarayıcı oturumunda tutulur. Sayfa yenilendiyse klibi yeniden
+          yükleyebilirsin.
+        </p>
+        <div className="flex gap-3">
+          <Link href="/#klipler" className="rounded-lg border border-border bg-card px-4 py-2 font-semibold">
+            Kliplere dön
+          </Link>
+          <Link href="/yukle" className="rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground">
+            Klip Yükle
+          </Link>
+        </div>
+      </div>
+    );
+  }
+  return <StudioSession key={clip.id} clip={clip} />;
+}
+
+type MergeState =
+  | { status: "idle" }
+  | { status: "merging"; progress: number }
+  | { status: "done"; url: string; extension: string; mimeType: string }
+  | { status: "error"; message: string };
+
+function StudioSession({ clip }: { clip: Clip }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const backgroundRef = useRef<HTMLAudioElement | null>(null);
+  const stopAtRef = useRef<{ end: number; onEnd?: () => void } | null>(null);
+  const rafRef = useRef(0);
+
+  const mic = useMicrophone();
+  const [index, setIndex] = useState(0);
+  const [takes, setTakes] = useState<Record<string, Take>>({});
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [count, setCount] = useState(3);
+  const [merge, setMerge] = useState<MergeState>({ status: "idle" });
+
+  const line = clip.lines[index];
+  const allRecorded = clip.lines.every((l) => takes[l.id]);
+  const takesRef = useRef(takes);
+  useEffect(() => {
+    takesRef.current = takes;
+  }, [takes]);
+
+  useEffect(() => {
+    return () => {
+      cancelAnimationFrame(rafRef.current);
+      Object.values(takesRef.current).forEach((t) => URL.revokeObjectURL(t.url));
+    };
+  }, []);
+
+  const stopPlayback = useCallback(() => {
+    cancelAnimationFrame(rafRef.current);
+    stopAtRef.current = null;
+    videoRef.current?.pause();
+    audioRef.current?.pause();
+    backgroundRef.current?.pause();
+  }, []);
+
+  const playSegment = useCallback(
+    async (start: number, end: number, muted: boolean, onEnd?: () => void) => {
+      const v = videoRef.current;
+      if (!v) return;
+      cancelAnimationFrame(rafRef.current);
+      v.pause();
+      v.muted = muted;
+      if (Math.abs(v.currentTime - start) > 0.02) {
+        await new Promise<void>((resolve) => {
+          v.addEventListener("seeked", () => resolve(), { once: true });
+          v.currentTime = start;
+        });
+      }
+      stopAtRef.current = { end: Math.min(end, v.duration || end), onEnd };
+      await v.play().catch(() => {});
+      const tick = () => {
+        const target = stopAtRef.current;
+        if (!target) return;
+        if (v.currentTime >= target.end || v.ended) {
+          v.pause();
+          stopAtRef.current = null;
+          target.onEnd?.();
+          return;
+        }
+        rafRef.current = requestAnimationFrame(tick);
+      };
+      rafRef.current = requestAnimationFrame(tick);
+    },
+    [],
+  );
+
+  const seekTo = useCallback((time: number) => {
+    const v = videoRef.current;
+    if (v) v.currentTime = time;
+  }, []);
+
+  const selectLine = (i: number) => {
+    if (phase === "countdown" || phase === "recording") return;
+    stopPlayback();
+    setPhase("idle");
+    setIndex(i);
+    seekTo(clip.lines[i].start);
+  };
+
+  const listenOriginal = () => {
+    stopPlayback();
+    setPhase("playing-original");
+    playSegment(line.start, line.end + 0.2, false, () => setPhase("idle"));
+  };
+
+  const listenTake = () => {
+    const take = takes[line.id];
+    if (!take) return;
+    stopPlayback();
+    setPhase("playing-take");
+    const audio = new Audio(take.url);
+    audioRef.current = audio;
+    audio.onended = () => {
+      videoRef.current?.pause();
+      stopAtRef.current = null;
+      setPhase("idle");
+    };
+    const background = clip.backgroundUrl ? new Audio(clip.backgroundUrl) : null;
+    backgroundRef.current = background;
+    if (background) background.currentTime = take.offset;
+    audio.addEventListener("ended", () => background?.pause(), { once: true });
+    playSegment(take.offset, clip.duration, true).then(() => {
+      background?.play().catch(() => {});
+      audio.play().catch(() => setPhase("idle"));
+    });
+  };
+
+  const beginCountdown = async () => {
+    if (!mic.stream) return;
+    stopPlayback();
+    seekTo(line.start);
+    setCount(3);
+    setPhase("countdown");
+  };
+
+  const startRecording = useEffectEvent(() => {
+    const stream = mic.stream;
+    if (!stream) {
+      setPhase("idle");
+      return;
+    }
+    const mimeType = pickAudioMime();
+    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+    const chunks: Blob[] = [];
+    const lineId = line.id;
+    const offset = line.start;
+    recorder.ondataavailable = (e) => {
+      if (e.data.size > 0) chunks.push(e.data);
+    };
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      const url = URL.createObjectURL(blob);
+      setTakes((prev) => {
+        if (prev[lineId]) URL.revokeObjectURL(prev[lineId].url);
+        return { ...prev, [lineId]: { blob, url, offset } };
+      });
+      setPhase("review");
+    };
+    recorderRef.current = recorder;
+    recorder.start();
+    setPhase("recording");
+    playSegment(line.start, line.end + 0.35, true, () => {
+      if (recorder.state === "recording") recorder.stop();
+    });
+  });
+
+  useEffect(() => {
+    if (phase !== "countdown") return;
+    if (count === 0) {
+      startRecording();
+      return;
+    }
+    const t = setTimeout(() => setCount((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [phase, count]);
+
+  const stopRecording = () => {
+    stopPlayback();
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+  };
+
+  const cancelCountdown = () => setPhase("idle");
+
+  const goNext = () => {
+    const nextIndex = clip.lines.findIndex((l, i) => i > index && !takes[l.id]);
+    const fallback = Math.min(index + 1, clip.lines.length - 1);
+    selectLine(nextIndex === -1 ? fallback : nextIndex);
+  };
+
+  const runMerge = async () => {
+    stopPlayback();
+    const audioContext = new AudioContext();
+    setMerge({ status: "merging", progress: 0 });
+    try {
+      const output = await mergeDub({
+        videoUrl: clip.videoUrl,
+        backgroundUrl: clip.backgroundUrl,
+        audioContext,
+        watermark: "Halde Dublaj",
+        takes: clip.lines.map((l) => ({ blob: takes[l.id].blob, offset: takes[l.id].offset })),
+        onProgress: (progress) => setMerge({ status: "merging", progress }),
+      });
+      const url = URL.createObjectURL(output.blob);
+      addDub({
+        id: createId("dub"),
+        clipId: clip.id,
+        clipTitle: clip.title,
+        coverUrl: clip.coverUrl,
+        url,
+        mimeType: output.mimeType,
+        extension: output.extension,
+        createdAt: Date.now(),
+      });
+      setMerge({ status: "done", url, extension: output.extension, mimeType: output.mimeType });
+    } catch (error) {
+      setMerge({
+        status: "error",
+        message: error instanceof Error ? error.message : "Birleştirme sırasında bir hata oluştu.",
+      });
+    } finally {
+      audioContext.close().catch(() => {});
+    }
+  };
+
+  const restart = () => {
+    setTakes((prev) => {
+      Object.values(prev).forEach((t) => URL.revokeObjectURL(t.url));
+      return {};
+    });
+    setMerge({ status: "idle" });
+    setPhase("idle");
+    setIndex(0);
+  };
+
+  if (merge.status === "done") {
+    return <MergeResult clip={clip} url={merge.url} extension={merge.extension} onRestart={restart} />;
+  }
+
+  const busy = phase === "countdown" || phase === "recording" || merge.status === "merging";
+
+  return (
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/#klipler"
+            className="flex size-10 items-center justify-center rounded-lg border border-border bg-card hover:bg-muted"
+          >
+            <ArrowLeft className="size-4" aria-hidden="true" />
+            <span className="sr-only">Kliplere dön</span>
+          </Link>
+          <div>
+            <h1 className="font-heading text-2xl font-extrabold tracking-tight">{clip.title}</h1>
+            <p className="text-sm text-muted-foreground">
+              {clip.category} · {clip.lines.length} replik · {clip.difficulty}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={runMerge}
+          disabled={!allRecorded || busy}
+          className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          <Wand2 className="size-4" aria-hidden="true" />
+          Otomatik Birleştir ve Önizle
+        </button>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <VideoStage
+            videoRef={videoRef}
+            clip={clip}
+            line={line}
+            index={index}
+            phase={phase}
+            count={count}
+            merging={merge.status === "merging" ? merge.progress : null}
+          />
+          <LineList
+            lines={clip.lines}
+            activeIndex={index}
+            recorded={takes}
+            disabled={busy}
+            onSelect={selectLine}
+          />
+        </div>
+
+        <ControlPanel
+          line={line}
+          index={index}
+          total={clip.lines.length}
+          phase={phase}
+          hasTake={Boolean(takes[line.id])}
+          allRecorded={allRecorded}
+          mic={mic}
+          mergeError={merge.status === "error" ? merge.message : null}
+          onListenOriginal={listenOriginal}
+          onReady={beginCountdown}
+          onCancelCountdown={cancelCountdown}
+          onStopRecording={stopRecording}
+          onStopPlayback={() => {
+            stopPlayback();
+            setPhase(takes[line.id] ? "review" : "idle");
+          }}
+          onListenTake={listenTake}
+          onNext={goNext}
+          onMerge={runMerge}
+        />
+      </div>
+    </div>
+  );
+}
