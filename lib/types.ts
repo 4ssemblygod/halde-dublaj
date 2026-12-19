@@ -24,6 +24,8 @@ export interface Clip {
   duration: number;
   difficulty: Difficulty;
   lines: DubLine[];
+  segmentCount?: number | null;
+  speakerCount?: number | null;
   origin: "ornek" | "kullanici";
   credit?: string;
 }

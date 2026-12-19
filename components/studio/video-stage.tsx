@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import type { Clip, DubLine } from "@/lib/types";
 import { cn, formatTime } from "@/lib/utils";
 import type { Phase } from "./control-panel";
@@ -25,6 +25,7 @@ export function VideoStage({
   const timelineRef = useRef<HTMLDivElement>(null);
   const lineFillRef = useRef<HTMLDivElement>(null);
   const timeRef = useRef<HTMLSpanElement>(null);
+  const [mediaError, setMediaError] = useState(false);
 
   useEffect(() => {
     let raf = 0;
@@ -60,6 +61,7 @@ export function VideoStage({
           ref={videoRef}
           src={clip.videoUrl}
           poster={clip.coverUrl}
+          onError={() => setMediaError(true)}
           playsInline
           preload="auto"
           crossOrigin="anonymous"
@@ -68,6 +70,15 @@ export function VideoStage({
             e.currentTarget.currentTime = line.start;
           }}
         />
+        {mediaError && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-4 text-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={clip.coverUrl} alt={`${clip.title} kapak görseli`} className="absolute inset-0 size-full object-contain opacity-50" />
+            <p role="alert" className="z-10 rounded-md bg-background/90 px-4 py-2 text-sm font-semibold">
+              Video oynatılamadı. <a href={clip.videoUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">Kaynağı aç</a>
+            </p>
+          </div>
+        )}
 
         {recording && (
           <span className="absolute top-3 left-3 inline-flex items-center gap-2 rounded-md bg-record px-2.5 py-1 text-xs font-bold tracking-wider text-record-foreground">

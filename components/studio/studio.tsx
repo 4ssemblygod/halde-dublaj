@@ -19,8 +19,8 @@ export interface Take {
   offset: number;
 }
 
-export function Studio({ clipId }: { clipId: string }) {
-  const clip = useClip(clipId);
+export function Studio({ clipId, initialClip }: { clipId: string; initialClip?: Clip }) {
+  const clip = useClip(clipId) ?? initialClip;
   if (!clip) {
     return (
       <div className="mx-auto flex max-w-xl flex-col items-center gap-4 px-4 py-24 text-center">
@@ -63,6 +63,13 @@ function StudioSession({ clip }: { clip: Clip }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [count, setCount] = useState(3);
   const [merge, setMerge] = useState<MergeState>({ status: "idle" });
+  const [analysis, setAnalysis] = useState<{ segmentCount: number; speakerCount: number } | null>(
+    clip.segmentCount != null && clip.speakerCount != null
+      ? { segmentCount: clip.segmentCount, speakerCount: clip.speakerCount }
+      : null,
+  );
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
 
   const line = clip.lines[index];
   const allRecorded = clip.lines.every((l) => takes[l.id]);
@@ -200,8 +207,8 @@ function StudioSession({ clip }: { clip: Clip }) {
   useEffect(() => {
     if (phase !== "countdown") return;
     if (count === 0) {
-      startRecording();
-      return;
+      const startTimer = setTimeout(() => startRecording(), 0);
+      return () => clearTimeout(startTimer);
     }
     const t = setTimeout(() => setCount((c) => c - 1), 1000);
     return () => clearTimeout(t);
@@ -255,6 +262,27 @@ function StudioSession({ clip }: { clip: Clip }) {
     }
   };
 
+  const analyzeClip = async () => {
+    setAnalyzing(true);
+    setAnalysisError(null);
+    try {
+      const response = await fetch("/api/diarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: clip.videoUrl, clipId: clip.id }),
+      });
+      const result = (await response.json()) as { segmentCount?: number; speakerCount?: number; error?: string };
+      if (!response.ok || typeof result.segmentCount !== "number" || typeof result.speakerCount !== "number") {
+        throw new Error(result.error ?? "Klip analiz edilemedi.");
+      }
+      setAnalysis({ segmentCount: result.segmentCount, speakerCount: result.speakerCount });
+    } catch (error) {
+      setAnalysisError(error instanceof Error ? error.message : "Klip analiz edilemedi.");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
   const restart = () => {
     setTakes((prev) => {
       Object.values(prev).forEach((t) => URL.revokeObjectURL(t.url));
@@ -264,6 +292,38 @@ function StudioSession({ clip }: { clip: Clip }) {
     setPhase("idle");
     setIndex(0);
   };
+
+  if (clip.lines.length === 0) {
+    return (
+      <section className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-8 sm:px-6">
+        <h1 className="font-heading text-2xl font-extrabold">{clip.title}</h1>
+        <p className="text-sm text-muted-foreground">
+          {analysis ? `${analysis.segmentCount} replik · ${analysis.speakerCount} kişi` : "Analiz bekleniyor"}
+        </p>
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={clip.coverUrl} alt={`${clip.title} kapak görseli`} className="aspect-video w-full object-cover" />
+        </div>
+        <p className="leading-relaxed text-muted-foreground">
+          Bu klipte henüz zamanlanmış replik yok. Kaynak videoyu kullanarak sunucu tarafında konuşmacı analizi başlatabilirsin.
+        </p>
+        {clip.origin === "kullanici" && clip.videoUrl.startsWith("https://") && (
+          <button
+            type="button"
+            onClick={analyzeClip}
+            disabled={analyzing}
+            className="inline-flex h-11 items-center justify-center self-start rounded-lg bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-50"
+          >
+            {analyzing ? "Analiz ediliyor…" : "Replik ve kişi sayısını analiz et"}
+          </button>
+        )}
+        {analysisError && <p role="alert" className="text-sm text-record">{analysisError}</p>}
+        <a href={clip.videoUrl} target="_blank" rel="noreferrer" className="text-sm underline underline-offset-4">
+          Kaynak videoyu aç
+        </a>
+      </section>
+    );
+  }
 
   if (merge.status === "done") {
     return <MergeResult clip={clip} url={merge.url} extension={merge.extension} onRestart={restart} />;
@@ -285,8 +345,21 @@ function StudioSession({ clip }: { clip: Clip }) {
           <div>
             <h1 className="font-heading text-2xl font-extrabold tracking-tight">{clip.title}</h1>
             <p className="text-sm text-muted-foreground">
-              {clip.category} · {clip.lines.length} replik · {clip.difficulty}
+              {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${analysis.speakerCount} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
             </p>
+            {clip.origin === "kullanici" && clip.videoUrl.startsWith("https://") && (
+              <div className="mt-2 flex flex-col items-start gap-1">
+                <button
+                  type="button"
+                  onClick={analyzeClip}
+                  disabled={analyzing}
+                  className="text-sm font-semibold text-primary underline underline-offset-4 disabled:opacity-50"
+                >
+                  {analyzing ? "Analiz ediliyor…" : "Replik ve kişi sayısını analiz et"}
+                </button>
+                {analysisError && <p role="alert" className="text-xs text-record">{analysisError}</p>}
+              </div>
+            )}
           </div>
         </div>
         <button
