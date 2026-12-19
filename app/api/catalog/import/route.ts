@@ -1,8 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { catalogRequest, mapCatalogInput } from "@/lib/catalog-server";
 
-export const runtime = "nodejs";
-
 function authorized(request: Request) {
   const expected = process.env.CATALOG_IMPORT_TOKEN;
   const supplied = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
