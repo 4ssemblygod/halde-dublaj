@@ -86,9 +86,9 @@ begin
   if v_room.started_at is not null then
     raise exception 'room_started';
   end if;
-  -- Dublaj başlayana kadar herkes katılabilir; tek sınır aynı odada 8 kişi.
+  -- Dublaj başlayana kadar oda sahibinin seçtiği kişi sayısına kadar katılım olur.
   select count(*) into v_count from public.dub_room_members where room_id = p_room;
-  if v_count >= 8 then
+  if v_count >= v_room.max_members then
     raise exception 'room_full';
   end if;
   if exists (

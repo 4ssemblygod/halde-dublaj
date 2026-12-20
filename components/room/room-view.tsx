@@ -202,7 +202,7 @@ function JoinForm({
       <div>
         <h1 className="font-heading text-2xl font-extrabold">Dublaj Odası</h1>
         <p className="text-sm text-muted-foreground">
-          Oda {code} · {state.memberCount} kişi
+          Oda {code} · {state.memberCount}/{state.maxMembers} kişi
         </p>
       </div>
       {profile && (
@@ -432,7 +432,7 @@ function ClipStep({
             {state.isHost ? "Oda hazır, sıra klipte" : "Oda hazır, kliplere göz at"}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} kişi
+            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount}/{state.maxMembers} kişi
             {state.hasPassword && " · şifreli"}
           </p>
         </div>
@@ -507,7 +507,7 @@ function SpectatorView({ code, clip, state }: { code: string; clip: Clip; state:
           </p>
           <h1 className="font-heading text-2xl font-extrabold">{clip.title}</h1>
           <p className="text-sm text-muted-foreground">
-            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} kişi
+            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount}/{state.maxMembers} kişi
           </p>
         </div>
         <CopyLinkButton />
@@ -601,7 +601,7 @@ function Lobby({
         <div>
           <h1 className="font-heading text-2xl font-extrabold">{clip.title}</h1>
           <p className="text-sm text-muted-foreground">
-            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} kişi
+            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount}/{state.maxMembers} kişi
             {state.hasPassword && " · şifreli"}
           </p>
         </div>
