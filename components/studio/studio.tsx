@@ -318,6 +318,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         backgroundUrl: clip.backgroundUrl,
         audioContext,
         watermark: "Halde Dublaj",
+        lines: clip.lines,
         takes: all.map((t) => {
           const line = lineById.get(t.lineId);
           return { blob: t.blob, offset: t.offset, maxDuration: line ? Math.max(0.2, line.end - t.offset) : undefined };
