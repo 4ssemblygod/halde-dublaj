@@ -318,7 +318,6 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         audioContext,
         watermark: "Halde Dublaj",
         takes: all,
-        dialogue: clip.lines.map((l) => ({ start: l.start, end: l.end })),
         onProgress: (progress) => setMerge({ status: "merging", progress }),
       });
       const url = URL.createObjectURL(output.blob);

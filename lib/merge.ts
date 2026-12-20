@@ -11,8 +11,6 @@ export interface MergeOptions {
   videoUrl: string;
   backgroundUrl?: string;
   takes: DubTake[];
-  /** Every dialogue line in the clip, dubbed or not. The original voice is muted inside these windows. */
-  dialogue?: { start: number; end: number }[];
   watermark?: string;
   onProgress?: (ratio: number) => void;
   audioContext?: AudioContext;
@@ -61,24 +59,6 @@ function once(target: EventTarget, event: string) {
     target.addEventListener(event, ok, { once: true });
     target.addEventListener("error", fail, { once: true });
   });
-}
-
-const SPEECH_PAD_START = 0.12;
-const SPEECH_PAD_END = 0.2;
-const CLEAN_BED_DUCK = 0.35;
-const VOICE_REMOVED_BED_LEVEL = 0.18;
-
-/** Pads and merges line timings so original speech is covered end to end, even between back-to-back lines. */
-function speechWindows(lines: { start: number; end: number }[]) {
-  return lines
-    .map((line) => ({ start: Math.max(0, line.start - SPEECH_PAD_START), end: line.end + SPEECH_PAD_END }))
-    .sort((a, b) => a.start - b.start)
-    .reduce<{ start: number; end: number }[]>((merged, window) => {
-      const last = merged[merged.length - 1];
-      if (last && window.start <= last.end + 0.15) last.end = Math.max(last.end, window.end);
-      else merged.push({ ...window });
-      return merged;
-    }, []);
 }
 
 /**
@@ -131,16 +111,16 @@ function connectVoiceRemover(ctx: AudioContext, input: AudioNode, output: AudioN
 
 /**
  * Renders the clip in real time onto a canvas while replacing the original
- * dialogue: original voice is muted inside every dialogue window and each take
- * plays at its timeline offset on top of the background bed. Runs entirely in
- * the browser; an ffmpeg.wasm or server-side merger can replace this function
- * behind the same signature.
+ * dialogue: original voice is muted and each take plays at its timeline offset
+ * on top of the background bed, which stays at its original level for the
+ * whole clip and is never ducked under the dub. Runs entirely in the browser;
+ * an ffmpeg.wasm or server-side merger can replace this function behind the
+ * same signature.
  */
 export async function mergeDub({
   videoUrl,
   backgroundUrl,
   takes,
-  dialogue = [],
   watermark,
   onProgress,
   audioContext,
@@ -246,39 +226,19 @@ export async function mergeDub({
   await video.play();
   const startAt = ctx.currentTime - video.currentTime;
   const now = ctx.currentTime;
-  const windows = speechWindows(dialogue);
   if (backgroundBuffer) {
     const bg = ctx.createBufferSource();
     bg.buffer = backgroundBuffer;
     bg.connect(backgroundGain);
     bg.start(now, video.currentTime);
     sources.push(bg);
+    // The separated background stem plays flat out for the whole clip: no ducking under dialogue.
     backgroundGain.gain.setValueAtTime(1, now);
-    for (const w of windows) {
-      const off = startAt + w.end;
-      if (off <= now) continue;
-      const on = Math.max(now + 0.001, startAt + w.start - 0.06);
-      const back = Math.max(on + 0.03, off);
-      backgroundGain.gain.setTargetAtTime(CLEAN_BED_DUCK, on, 0.03);
-      backgroundGain.gain.setTargetAtTime(1, back, 0.1);
-    }
-  } else if (windows.length === 0) {
-    // Without line timings the whole original stays muted and only the voice-reduced bed plays.
-    rawGain.gain.value = 0;
-    processedGain.gain.value = 1;
   } else {
-    // The raw mix never plays: its voice-reduced bed runs at full level between lines and drops
-    // under the dub inside every line, burying any voice the filter could not cancel.
-    const startsInSpeech = startAt + windows[0].start <= now + 0.001;
-    processedGain.gain.setValueAtTime(startsInSpeech ? VOICE_REMOVED_BED_LEVEL : 1, now);
-    for (const w of windows) {
-      const off = startAt + w.end;
-      if (off <= now) continue;
-      const on = Math.max(now + 0.001, startAt + w.start - 0.06);
-      const back = Math.max(on + 0.03, off);
-      processedGain.gain.setTargetAtTime(VOICE_REMOVED_BED_LEVEL, on, 0.03);
-      processedGain.gain.setTargetAtTime(1, back, 0.08);
-    }
+    // The raw mix never plays: its voice-reduced bed runs at full level for the whole clip so the
+    // background keeps its level under the dub and original voice never leaks through.
+    rawGain.gain.value = 0;
+    processedGain.gain.setValueAtTime(1, now);
   }
   for (const { buffer, offset } of buffers) {
     const node = ctx.createBufferSource();
