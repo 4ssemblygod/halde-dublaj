@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import useSWR from "swr";
-import { Check, Copy, Loader2, Lock, Play, Search } from "lucide-react";
+import { Check, Copy, Eye, Loader2, Lock, Play, Search, X } from "lucide-react";
 import type { Clip } from "@/lib/types";
 import {
   clearToken,
@@ -52,7 +52,10 @@ export function RoomView({ code }: { code: string }) {
     setToken(getToken(code));
   }, [code]);
 
-  const { data: state, error, mutate } = useRoomState(code, token);
+  const { data: state, error, mutate } = useRoomState(code, token, () => {
+    clearToken(code);
+    setToken(null);
+  });
   const { data: clipData, error: clipError } = useSWR<{ clip: Clip }>(
     state?.clipId && token ? `/api/clips/${state.clipId}` : null,
     jsonFetcher,
@@ -67,7 +70,7 @@ export function RoomView({ code }: { code: string }) {
     return <div className="mx-auto h-64 w-full max-w-md animate-pulse rounded-xl bg-card" />;
   }
 
-  if (!token || !state.me) {
+  if (!token) {
     return (
       <JoinForm
         code={code}
@@ -75,15 +78,12 @@ export function RoomView({ code }: { code: string }) {
         onJoined={(newToken) => {
           saveToken(code, newToken);
           setToken(newToken);
-          mutate();
         }}
-        onInvalid={() => {
-          clearToken(code);
-          setToken(null);
-        }}
-        staleToken={Boolean(token)}
       />
     );
+  }
+  if (!state.me) {
+    return <div className="mx-auto h-64 w-full max-w-md animate-pulse rounded-xl bg-card" />;
   }
 
   if (!state.clipId) {
@@ -105,7 +105,7 @@ export function RoomView({ code }: { code: string }) {
   }
 
   if (myCharacters.length === 0) {
-    return <Notice title="Dublaj başladı">Başlamadan önce rol seçmediğin için bu odada kayıt yapamazsın.</Notice>;
+    return <SpectatorView code={code} clip={clip} state={state} />;
   }
 
   return (
@@ -169,24 +169,16 @@ function CopyLinkButton() {
 function JoinForm({
   code,
   state,
-  staleToken,
   onJoined,
-  onInvalid,
 }: {
   code: string;
   state: RoomState;
-  staleToken: boolean;
   onJoined: (token: string) => void;
-  onInvalid: () => void;
 }) {
   const profile = useProfile();
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (staleToken) onInvalid();
-  }, [staleToken, onInvalid]);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -210,7 +202,7 @@ function JoinForm({
       <div>
         <h1 className="font-heading text-2xl font-extrabold">Dublaj Odası</h1>
         <p className="text-sm text-muted-foreground">
-          Oda {code} · {state.memberCount} / {state.maxMembers} kişi
+          Oda {code} · {state.memberCount} kişi
         </p>
       </div>
       {profile && (
@@ -245,23 +237,133 @@ function JoinForm({
   );
 }
 
-function MemberList({ state }: { state: RoomState }) {
+function MemberList({ state, showReady = false }: { state: RoomState; showReady?: boolean }) {
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <h2 className="mb-2 font-heading font-bold">Odadakiler</h2>
       <ul className="flex flex-col gap-1.5 text-sm">
         {state.members.map((m) => (
-          <li key={m.id} className="flex justify-between gap-3">
+          <li key={m.id} className="flex items-center justify-between gap-3">
             <span className="font-semibold">
               {m.name}
               {m.me && " (sen)"}
             </span>
             <span className="text-right text-muted-foreground">
-              {m.characters.length ? `${m.characters.join(", ")} · rolü seçti` : "Rol seçmedi"}
+              {m.characters.length ? m.characters.join(", ") : "Rol seçmedi"}
+              {showReady && m.characters.length > 0 && (m.ready ? " · hazır" : " · kaydediyor")}
             </span>
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+function ClipSearch({
+  value,
+  onChange,
+  placeholder = "Klip ara…",
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+}) {
+  return (
+    <div className="relative">
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+      <input
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className={`${inputClass} pl-9`}
+      />
+    </div>
+  );
+}
+
+function ClipCard({
+  clip,
+  onClick,
+  disabled,
+  busy,
+  hint,
+}: {
+  clip: ClipSummary;
+  onClick: () => void;
+  disabled?: boolean;
+  busy?: boolean;
+  hint: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className="flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
+    >
+      <ClipThumb
+        coverUrl={clip.coverUrl}
+        videoUrl={clip.videoUrl}
+        title={clip.title}
+        sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
+        className="aspect-video w-full"
+      />
+      <span className="flex flex-col gap-0.5 p-3">
+        <span className="line-clamp-2 font-semibold">{busy ? "Hazırlanıyor…" : clip.title}</span>
+        <span className="text-xs text-muted-foreground">
+          {clip.category} · {clip.difficulty} · {hint}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function ClipPreviewDialog({ clip, onClose }: { clip: ClipSummary; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={clip.title}
+        onClick={(event) => event.stopPropagation()}
+        className="flex w-full max-w-2xl flex-col gap-3 rounded-2xl border border-border bg-card p-4"
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="font-heading text-lg font-bold">{clip.title}</h2>
+            <p className="text-xs text-muted-foreground">
+              {clip.category} · {clip.difficulty} ·{" "}
+              {clip.analyzed && clip.speakerCount ? `${clip.speakerCount} karakter` : "analiz edilmedi"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <X className="size-4" aria-hidden="true" />
+            <span className="sr-only">Kapat</span>
+          </button>
+        </div>
+        <video
+          src={clip.videoUrl}
+          poster={clip.coverUrl.startsWith("/") ? clip.coverUrl : undefined}
+          controls
+          autoPlay
+          playsInline
+          className="aspect-video w-full rounded-lg bg-background object-contain"
+        />
+      </div>
     </div>
   );
 }
@@ -282,17 +384,17 @@ function ClipStep({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<ClipSummary | null>(null);
 
   useEffect(() => {
     const id = setTimeout(() => setDebounced(query.trim()), 250);
     return () => clearTimeout(id);
   }, [query]);
 
-  const { data, isLoading } = useSWR<{ clips: ClipSummary[] }>(
-    state.isHost ? `/api/clips?q=${encodeURIComponent(debounced)}` : null,
-    jsonFetcher,
-    { keepPreviousData: true, revalidateOnFocus: false },
-  );
+  const { data, isLoading } = useSWR<{ clips: ClipSummary[] }>(`/api/clips?q=${encodeURIComponent(debounced)}`, jsonFetcher, {
+    keepPreviousData: true,
+    revalidateOnFocus: false,
+  });
 
   const pick = async (clip: ClipSummary) => {
     setBusyId(clip.id);
@@ -320,14 +422,18 @@ function ClipStep({
     }
   };
 
+  const hintFor = (c: ClipSummary) => (c.analyzed ? `${c.speakerCount} karakter` : "seçince analiz edilir");
+
   return (
     <section className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-4 py-12">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-extrabold">Oda hazır, sıra klipte</h1>
+          <h1 className="font-heading text-2xl font-extrabold">
+            {state.isHost ? "Oda hazır, sıra klipte" : "Oda hazır, kliplere göz at"}
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} /{" "}
-            {state.maxMembers} kişi{state.hasPassword && " · şifreli"}
+            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} kişi
+            {state.hasPassword && " · şifreli"}
           </p>
         </div>
         <CopyLinkButton />
@@ -337,18 +443,13 @@ function ClipStep({
 
       {state.isHost ? (
         <div className="flex flex-col gap-3">
-          <h2 className="font-heading font-bold">Dublajı yapılacak klibi seç</h2>
-          <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Klip ara…"
-              aria-label="Klip ara"
-              className={`${inputClass} pl-9`}
-            />
+          <div>
+            <h2 className="font-heading font-bold">Dublajı yapılacak klibi seç</h2>
+            <p className="text-sm text-muted-foreground">
+              Klibi seçtiğin anda herkesin ekranında karakter rolleri açılır.
+            </p>
           </div>
+          <ClipSearch value={query} onChange={setQuery} />
           {status && (
             <p role="status" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden="true" /> {status}
@@ -364,36 +465,70 @@ function ClipStep({
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {data?.clips.map((c) => (
               <li key={c.id}>
-                <button
-                  type="button"
-                  onClick={() => pick(c)}
-                  disabled={busyId !== null}
-                  className="flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
-                >
-                  <ClipThumb
-                    coverUrl={c.coverUrl}
-                    videoUrl={c.videoUrl}
-                    title={c.title}
-                    sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
-                    className="aspect-video w-full"
-                  />
-                  <span className="flex flex-col gap-0.5 p-3">
-                    <span className="line-clamp-2 font-semibold">{busyId === c.id ? "Hazırlanıyor…" : c.title}</span>
-                    <span className="text-xs text-muted-foreground">
-                      {c.category} · {c.difficulty} ·{" "}
-                      {c.analyzed ? `${c.speakerCount} karakter` : "seçince analiz edilir"}
-                    </span>
-                  </span>
-                </button>
+                <ClipCard clip={c} onClick={() => pick(c)} disabled={busyId !== null} busy={busyId === c.id} hint={hintFor(c)} />
               </li>
             ))}
           </ul>
         </div>
       ) : (
-        <p className="rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground">
-          Oda sahibi klibi seçiyor… Seçildiğinde bu ekran otomatik olarak ilerleyecek.
-        </p>
+        <div className="flex flex-col gap-3">
+          <div className="rounded-xl border border-dashed border-border p-4">
+            <h2 className="font-heading font-bold">Oda sahibi klibi seçiyor</h2>
+            <p className="text-sm text-muted-foreground">
+              Bu sırada kliplere göz atabilirsin. Bir klibe tıklayınca izleyebilirsin; oda sahibi klip seçtiğinde rol ekranı
+              burada otomatik açılacak.
+            </p>
+          </div>
+          <ClipSearch value={query} onChange={setQuery} placeholder="Kliplerde ara…" />
+          {isLoading && !data && <div className="h-40 animate-pulse rounded-xl bg-card" />}
+          {data && data.clips.length === 0 && <p className="text-sm text-muted-foreground">Eşleşen klip yok.</p>}
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {data?.clips.map((c) => (
+              <li key={c.id}>
+                <ClipCard clip={c} onClick={() => setPreview(c)} hint={`${hintFor(c)} · izlemek için tıkla`} />
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
+
+      {preview && <ClipPreviewDialog clip={preview} onClose={() => setPreview(null)} />}
+    </section>
+  );
+}
+
+function SpectatorView({ code, clip, state }: { code: string; clip: Clip; state: RoomState }) {
+  return (
+    <section className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-12">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            <Eye className="size-4" aria-hidden="true" /> İzleyici
+          </p>
+          <h1 className="font-heading text-2xl font-extrabold">{clip.title}</h1>
+          <p className="text-sm text-muted-foreground">
+            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} kişi
+          </p>
+        </div>
+        <CopyLinkButton />
+      </div>
+
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <video
+          src={clip.videoUrl}
+          poster={clip.coverUrl.startsWith("/") ? clip.coverUrl : undefined}
+          controls
+          playsInline
+          preload="metadata"
+          className="aspect-video w-full bg-background object-contain"
+        />
+      </div>
+
+      <p className="rounded-xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+        Bu turda bir rol almadığın için kayıt yapmıyorsun. Dublaj sürerken klibi buradan izleyebilirsin.
+      </p>
+
+      <MemberList state={state} showReady />
     </section>
   );
 }
@@ -411,12 +546,13 @@ function Lobby({
   token: string;
   onChanged: () => Promise<void>;
 }) {
-  const characters = [...new Set(clip.lines.map((l) => l.character))];
+  const characters = [...new Set(clip.lines.map((l) => l.character))].sort((a, b) =>
+    a.localeCompare(b, "tr", { numeric: true }),
+  );
   const me = state.members.find((m) => m.me);
   const confirmed = me?.characters ?? [];
-  const [selected, setSelected] = useState<string[]>(confirmed);
+  const [busyRole, setBusyRole] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [starting, setStarting] = useState(false);
 
   const takenBy: Record<string, string> = {};
@@ -425,22 +561,24 @@ function Lobby({
     for (const c of m.characters) takenBy[c] = m.name;
   }
 
-  const unchanged = selected.length === confirmed.length && selected.every((c) => confirmed.includes(c));
-  const everyoneReady = state.members.every((m) => m.characters.length > 0);
-  const pending = state.members.filter((m) => m.characters.length === 0).length;
+  const allTaken = characters.every((c) => confirmed.includes(c) || takenBy[c]);
+  const busy = busyRole !== null || starting;
 
-  const toggle = (c: string) => setSelected((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]));
-
-  const claim = async () => {
-    setBusy(true);
+  const toggle = async (character: string) => {
+    if (busy || takenBy[character]) return;
+    const next = confirmed.includes(character)
+      ? confirmed.filter((c) => c !== character)
+      : [...confirmed, character];
+    setBusyRole(character);
     setError(null);
     try {
-      await roomRequest(`/${code}/characters`, token, { json: { characters: selected } });
+      await roomRequest(`/${code}/characters`, token, { json: { characters: next } });
       await onChanged();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Karakter seçilemedi.");
+      setError(e instanceof Error ? e.message : "Rol seçilemedi.");
+      await onChanged();
     } finally {
-      setBusy(false);
+      setBusyRole(null);
     }
   };
 
@@ -463,7 +601,7 @@ function Lobby({
         <div>
           <h1 className="font-heading text-2xl font-extrabold">{clip.title}</h1>
           <p className="text-sm text-muted-foreground">
-            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} / {state.maxMembers} kişi
+            Oda <span className="font-mono tracking-widest text-foreground">{code}</span> · {state.memberCount} kişi
             {state.hasPassword && " · şifreli"}
           </p>
         </div>
@@ -471,38 +609,51 @@ function Lobby({
       </div>
 
       <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
-        <h2 className="font-heading font-bold">Hangi karakterleri seslendireceksin?</h2>
-        <p className="text-sm text-muted-foreground">
-          Bir karakter aynı anda yalnızca bir kişiye ait olabilir. Dublaj başlayınca roller kilitlenir.
-        </p>
-        <CharacterPicker characters={characters} selected={selected} takenBy={takenBy} onToggle={toggle} />
+        <div>
+          <h2 className="font-heading text-lg font-bold">Rolünü seç</h2>
+          <p className="text-sm text-muted-foreground">
+            Bir role tıkla, anında senin olur; tekrar tıklarsan bırakırsın. Klipteki tüm roller dolunca dublaj otomatik
+            başlar.
+          </p>
+        </div>
+        <CharacterPicker
+          characters={characters}
+          selected={confirmed}
+          takenBy={takenBy}
+          disabled={busy}
+          onToggle={(character) => void toggle(character)}
+        />
+        {allTaken && confirmed.length === 0 && (
+          <p role="status" className="text-sm text-muted-foreground">
+            Şu an tüm roller dolu. Bir oyuncu rolünü bırakırsa burada görünür.
+          </p>
+        )}
         {error && (
           <p role="alert" className="text-sm text-record">
             {error}
           </p>
         )}
-        <button type="button" className={primaryBtn} onClick={claim} disabled={busy || selected.length === 0 || unchanged}>
-          {busy ? "Kaydediliyor…" : confirmed.length > 0 && unchanged ? "Rollerin onaylandı" : "Rollerimi Onayla"}
-        </button>
       </div>
 
       <MemberList state={state} />
 
       {state.isHost ? (
         <div className="flex flex-col gap-2">
-          <button type="button" className={primaryBtn} onClick={start} disabled={!everyoneReady || starting}>
+          <button type="button" className={primaryBtn} onClick={start} disabled={confirmed.length === 0 || busy}>
             <Play className="size-4" aria-hidden="true" />
             {starting ? "Başlatılıyor…" : "Dublajı Başlat"}
           </button>
-          {!everyoneReady && (
-            <p className="text-center text-sm text-muted-foreground">
-              {pending} kişinin rol seçmesi bekleniyor. Herkes seçince başlatabilirsin.
-            </p>
-          )}
+          <p className="text-center text-sm text-muted-foreground">
+            {confirmed.length === 0
+              ? allTaken
+                ? "Başlamak için bir arkadaşından rolünü bırakmasını isteyip sen de bir rol seçmelisin."
+                : "Başlamadan önce sen de bir rol seçmelisin."
+              : "Tüm roller dolunca dublaj otomatik başlar. Beklemek istemezsen şimdi de başlatabilirsin."}
+          </p>
         </div>
       ) : (
         <p className="rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
-          Oda sahibinin dublajı başlatması bekleniyor. Başlayınca bu ekran otomatik ilerler.
+          Rolünü seçtiğinde tüm roller dolarsa dublaj otomatik başlar; bu ekran kendiliğinden ilerler.
         </p>
       )}
     </section>

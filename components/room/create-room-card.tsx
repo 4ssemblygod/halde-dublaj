@@ -14,7 +14,6 @@ export function CreateRoomCard({ clipId }: { clipId?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const profile = useProfile();
-  const [maxMembers, setMaxMembers] = useState(4);
   const [password, setPassword] = useState("");
   const [joinCode, setJoinCode] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -27,7 +26,7 @@ export function CreateRoomCard({ clipId }: { clipId?: string }) {
     setError(null);
     try {
       const { code, token } = await roomRequest<{ code: string; token: string }>("", null, {
-        json: { clipId, maxMembers, name: profile.name, password: password || undefined },
+        json: { clipId, name: profile.name, password: password || undefined },
       });
       saveToken(code, token);
       router.push(`/oda/${code}`);
@@ -51,7 +50,7 @@ export function CreateRoomCard({ clipId }: { clipId?: string }) {
             <Users className="size-4" aria-hidden="true" /> Arkadaşlarınla dublaj yap
           </h2>
           <p className="text-sm text-muted-foreground">
-            Oda aç (en fazla 8 kişi), herkes kendi karakterini seslendirsin; hepiniz hazır olunca otomatik birleşir.
+            Oda aç, oda sahibi klibi seçsin, herkes rolünü tek tıkla alsın; tüm roller dolunca dublaj otomatik başlar.
           </p>
         </div>
         {!open && (
@@ -80,26 +79,6 @@ export function CreateRoomCard({ clipId }: { clipId?: string }) {
             Şifre (isteğe bağlı)
             <input type="password" className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} minLength={4} maxLength={64} placeholder="Boş bırakırsan herkes katılabilir" />
           </label>
-          <fieldset className="flex flex-col gap-1.5 sm:col-span-2">
-            <legend className="mb-1.5 text-sm font-semibold">Kaç kişi katılacak?</legend>
-            <div className="flex flex-wrap gap-2">
-              {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  aria-pressed={maxMembers === n}
-                  onClick={() => setMaxMembers(n)}
-                  className={`size-11 rounded-lg border text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
-                    maxMembers === n
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-background hover:bg-muted"
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </fieldset>
           {error && (
             <p role="alert" className="text-sm text-record sm:col-span-2">
               {error}

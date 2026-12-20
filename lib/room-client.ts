@@ -15,7 +15,6 @@ export interface RoomState {
   clipId: string | null;
   isHost: boolean;
   hasPassword: boolean;
-  maxMembers: number;
   memberCount: number;
   started: boolean;
   merged: boolean;
@@ -76,10 +75,21 @@ export async function roomRequest<T = unknown>(
   return data;
 }
 
-export function useRoomState(code: string, token: string | null | undefined) {
+export function useRoomState(
+  code: string,
+  token: string | null | undefined,
+  onUnauthorized?: () => void,
+) {
   return useSWR<RoomState, Error & { status?: number }>(
     token === undefined ? null : ["room", code, token],
-    () => roomRequest<RoomState>(`/${code}`, token ?? null),
+    async () => {
+      try {
+        return await roomRequest<RoomState>(`/${code}`, token ?? null);
+      } catch (error) {
+        if ((error as { status?: number }).status === 401) onUnauthorized?.();
+        throw error;
+      }
+    },
     { refreshInterval: 1500, keepPreviousData: true, shouldRetryOnError: false },
   );
 }
