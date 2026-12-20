@@ -13,6 +13,7 @@ import { LineList } from "./line-list";
 import { ControlPanel, type Phase } from "./control-panel";
 import { MergeResult } from "./merge-result";
 import { CharacterPicker } from "./character-picker";
+import { SpeakerEditor, nextSpeakerName } from "./speaker-editor";
 import { CreateRoomCard } from "@/components/room/create-room-card";
 import { WaitPanel } from "@/components/room/wait-panel";
 import type { RemoteTake, RoomState } from "@/lib/room-client";
@@ -112,6 +113,11 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
 
   const characters = [...new Set(clip.lines.map((l) => l.character))];
   const [selected, setSelected] = useState<string[]>(characters);
+  const [extraSpeakers, setExtraSpeakers] = useState<string[]>([]);
+  const speakerOptions = [...new Set([...characters, ...extraSpeakers])].sort((a, b) =>
+    a.localeCompare(b, "tr", { numeric: true }),
+  );
+  const speakerCountLabel = analyzedLines ? speakerOptions.length : analysis?.speakerCount;
   const [uploads, setUploads] = useState<Record<string, "uploading" | "done" | "error">>({});
   const autoMerged = useRef(false);
   const activeCharacters = room ? room.myCharacters : selected;
@@ -193,6 +199,21 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
       prev.includes(character) ? (prev.length > 1 ? prev.filter((c) => c !== character) : prev) : [...prev, character],
     );
   };
+
+  const reassignLine = (lineId: string, character: string) => {
+    if (!analyzedLines) return;
+    const nextLines = analyzedLines.map((l) => (l.id === lineId ? { ...l, character } : l));
+    const remaining = new Set(nextLines.map((l) => l.character));
+    setAnalyzedLines(nextLines);
+    setSelected((prev) => {
+      const kept = prev.filter((c) => remaining.has(c));
+      const next = kept.includes(character) ? kept : [...kept, character];
+      return next.length > 0 ? next : [...remaining];
+    });
+    setIndex(0);
+  };
+
+  const addSpeaker = () => setExtraSpeakers((prev) => [...prev, nextSpeakerName(speakerOptions)]);
 
   const listenOriginal = () => {
     stopPlayback();
@@ -394,6 +415,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
       if (lines.length === 0) throw new Error("Bu klipte konuşma algılanamadı.");
       setAnalysis({ segmentCount: lines.length, speakerCount: result.speakerCount });
       setSelected([...new Set(lines.map((l) => l.character))]);
+      setExtraSpeakers([]);
       setIndex(0);
       setAnalyzedLines(lines);
     } catch (error) {
@@ -471,7 +493,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
           <div>
             <h1 className="font-heading text-2xl font-extrabold tracking-tight">{clip.title}</h1>
             <p className="text-sm text-muted-foreground">
-              {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${analysis.speakerCount} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
+              {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${speakerCountLabel} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
             </p>
             {canAnalyze && !analyzedLines && (
               <div className="mt-2 flex flex-col items-start gap-1">
@@ -537,6 +559,15 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
               </div>
               <CharacterPicker characters={characters} selected={selected} disabled={busy} onToggle={toggleCharacter} />
             </section>
+          )}
+          {!room && analyzedLines && (
+            <SpeakerEditor
+              lines={clip.lines}
+              speakers={speakerOptions}
+              disabled={busy || Object.keys(takes).length > 0}
+              onReassign={reassignLine}
+              onAddSpeaker={addSpeaker}
+            />
           )}
           {!room && clip.origin !== "kullanici" && <CreateRoomCard clipId={clip.id} />}
           <LineList

@@ -18,6 +18,45 @@ interface DeepgramResponse {
   };
 }
 
+interface Segment {
+  start: number;
+  end: number;
+  speaker: number | null;
+  text: string;
+}
+
+const MIN_SENTENCE_SPLIT_SECONDS = 2.5;
+const MAX_WORD_GAP_SECONDS = 0.7;
+
+// A new line starts on a speaker change, a long pause, or a sentence end once the line is long enough.
+// Finer lines let the user correct speakers the model merged together.
+function splitWordsIntoSegments(words: DeepgramWord[]): Segment[] {
+  const segments: Segment[] = [];
+  let current: Segment | null = null;
+  let previousToken = "";
+  for (const word of words) {
+    const token = word.punctuated_word ?? word.word ?? "";
+    if (!token) continue;
+    const start = word.start ?? 0;
+    const end = word.end ?? start;
+    const speaker = word.speaker ?? null;
+    const startsNew =
+      current === null ||
+      current.speaker !== speaker ||
+      start - current.end > MAX_WORD_GAP_SECONDS ||
+      (/[.?!…]$/.test(previousToken) && current.end - current.start >= MIN_SENTENCE_SPLIT_SECONDS);
+    if (startsNew || current === null) {
+      current = { start, end, speaker, text: token };
+      segments.push(current);
+    } else {
+      current.end = end;
+      current.text += ` ${token}`;
+    }
+    previousToken = token;
+  }
+  return segments;
+}
+
 // Behind a proxy (v0 preview, Vercel) request.url may carry an internal host,
 // so compare the browser's Origin against the forwarded/public host instead.
 function isSameOriginRequest(request: Request): boolean {
@@ -73,6 +112,7 @@ export async function POST(request: Request) {
   endpoint.searchParams.set("language", "tr");
   endpoint.searchParams.set("diarize", "true");
   endpoint.searchParams.set("utterances", "true");
+  endpoint.searchParams.set("punctuate", "true");
 
   let result: DeepgramResponse;
   try {
@@ -91,20 +131,14 @@ export async function POST(request: Request) {
     return Response.json({ error: "Deepgram servisine şu anda ulaşılamıyor." }, { status: 502 });
   }
 
-  const utterances = result.results?.utterances ?? [];
-  let segments = utterances.map((utterance) => ({
-    start: utterance.start ?? 0,
-    end: utterance.end ?? 0,
-    speaker: utterance.speaker ?? null,
-    text: utterance.transcript ?? "",
-  }));
+  const words = result.results?.channels?.[0]?.alternatives?.[0]?.words ?? [];
+  let segments = splitWordsIntoSegments(words);
   if (segments.length === 0) {
-    const words = result.results?.channels?.[0]?.alternatives?.[0]?.words ?? [];
-    segments = words.map((word) => ({
-      start: word.start ?? 0,
-      end: word.end ?? 0,
-      speaker: word.speaker ?? null,
-      text: word.punctuated_word ?? word.word ?? "",
+    segments = (result.results?.utterances ?? []).map((utterance) => ({
+      start: utterance.start ?? 0,
+      end: utterance.end ?? 0,
+      speaker: utterance.speaker ?? null,
+      text: utterance.transcript ?? "",
     }));
   }
 
