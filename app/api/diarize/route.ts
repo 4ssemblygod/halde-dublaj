@@ -17,14 +17,34 @@ interface DeepgramResponse {
   };
 }
 
+// Behind a proxy (v0 preview, Vercel) request.url may carry an internal host,
+// so compare the browser's Origin against the forwarded/public host instead.
+function isSameOriginRequest(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return request.headers.get("sec-fetch-site") === "same-origin";
+  let originHost: string;
+  try {
+    originHost = new URL(origin).host;
+  } catch {
+    return false;
+  }
+  const allowedHosts = [
+    request.headers.get("x-forwarded-host"),
+    request.headers.get("host"),
+    new URL(request.url).host,
+  ]
+    .flatMap((value) => (value ? value.split(",") : []))
+    .map((value) => value.trim());
+  return allowedHosts.includes(originHost);
+}
+
 export async function POST(request: Request) {
   const apiKey = process.env.DEEPGRAM_API_KEY;
   if (!apiKey) {
     return Response.json({ error: "Diarizasyon şu anda yapılandırılmadı: DEEPGRAM_API_KEY eksik." }, { status: 503 });
   }
 
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) {
+  if (!isSameOriginRequest(request)) {
     return Response.json({ error: "Bu istek kaynağına izin verilmiyor." }, { status: 403 });
   }
 
