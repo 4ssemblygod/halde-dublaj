@@ -13,6 +13,8 @@ export interface MergeOptions {
   videoUrl: string;
   backgroundUrl?: string;
   takes: DubTake[];
+  /** Dialogue timing of the clip, used to mute the original voice when there is no separated background stem. */
+  lines?: Array<{ start: number; end: number }>;
   watermark?: string;
   onProgress?: (ratio: number) => void;
   audioContext?: AudioContext;
@@ -63,66 +65,92 @@ function once(target: EventTarget, event: string) {
   });
 }
 
-/**
- * Fallback for clips without a separated background stem. Dialogue is usually
- * mixed to the center, so the side signal (L - R) keeps stereo ambience while
- * dropping centered voice, and the center is kept only below and above the
- * speech band. Mono/dual-mono clips have no side signal, so only that thin
- * center bed survives; it is played under dialogue instead of the raw mix.
- */
-function connectVoiceRemover(ctx: AudioContext, input: AudioNode, output: AudioNode) {
-  const splitter = ctx.createChannelSplitter(2);
-  input.connect(splitter);
+interface SpeechWindow {
+  start: number;
+  end: number;
+}
 
-  const invert = ctx.createGain();
-  invert.gain.value = -1;
-  const side = ctx.createGain();
-  side.gain.value = 0.9;
-  splitter.connect(side, 0);
-  splitter.connect(invert, 1);
-  invert.connect(side);
+const SPEECH_PAD_START = 0.06;
+const SPEECH_PAD_END = 0.12;
+const GATE_RAMP = 0.02;
 
-  const mid = ctx.createGain();
-  mid.gain.value = 0.5;
-  splitter.connect(mid, 0);
-  splitter.connect(mid, 1);
-  const low = ctx.createBiquadFilter();
-  low.type = "lowpass";
-  low.frequency.value = 100;
-  const lowOut = ctx.createGain();
-  lowOut.gain.value = 0.6;
-  const high = ctx.createBiquadFilter();
-  high.type = "highpass";
-  high.frequency.value = 9000;
-  const highOut = ctx.createGain();
-  highOut.gain.value = 0.3;
-  mid.connect(low).connect(lowOut);
-  mid.connect(high).connect(highOut);
+/** Dialogue spans where the original mix must stay silent, padded slightly so word tails are covered. */
+function buildSpeechWindows(lines: Array<{ start: number; end: number }> | undefined, duration: number): SpeechWindow[] {
+  const limit = Number.isFinite(duration) && duration > 0 ? duration : Number.POSITIVE_INFINITY;
+  const padded = (lines ?? [])
+    .map((line) => ({
+      start: Math.max(0, line.start - SPEECH_PAD_START),
+      end: Math.min(limit, line.end + SPEECH_PAD_END),
+    }))
+    .filter((window) => window.end > window.start)
+    .sort((a, b) => a.start - b.start);
+  const merged: SpeechWindow[] = [];
+  for (const window of padded) {
+    const last = merged[merged.length - 1];
+    if (last && window.start <= last.end) last.end = Math.max(last.end, window.end);
+    else merged.push({ ...window });
+  }
+  // No usable timing: keep the original mix silent for the whole clip rather than risk leaking its voice.
+  return merged.length > 0 ? merged : [{ start: 0, end: limit }];
+}
 
-  const merger = ctx.createChannelMerger(2);
-  const sideInverted = ctx.createGain();
-  sideInverted.gain.value = -1;
-  side.connect(merger, 0, 0);
-  side.connect(sideInverted).connect(merger, 0, 1);
-  lowOut.connect(merger, 0, 0);
-  lowOut.connect(merger, 0, 1);
-  highOut.connect(merger, 0, 0);
-  highOut.connect(merger, 0, 1);
-  merger.connect(output);
+async function decodeOriginalAudio(ctx: AudioContext, source: string): Promise<AudioBuffer | null> {
+  try {
+    const response = await fetch(source);
+    if (!response.ok) return null;
+    return await ctx.decodeAudioData(await response.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+/** Schedules a gain gate whose events are clip-relative [seconds, gain] pairs, with short ramps to avoid clicks. */
+function applyGate(param: AudioParam, events: Array<[number, number]>, now: number, startAt: number) {
+  let previous = 0;
+  let lastTime = now;
+  param.setValueAtTime(0, now);
+  for (const [offset, value] of events) {
+    if (value === previous) continue;
+    const target = Math.max(now, startAt + offset);
+    const rampStart = Math.max(lastTime, target - GATE_RAMP);
+    param.setValueAtTime(previous, rampStart);
+    const rampEnd = Math.max(target, rampStart + 0.001);
+    param.linearRampToValueAtTime(value, rampEnd);
+    lastTime = rampEnd;
+    previous = value;
+  }
+}
+
+/** True only when the track really carries a stereo ambience (L - R); mono and dual-mono tracks do not. */
+function hasStereoContent(buffer: AudioBuffer) {
+  if (buffer.numberOfChannels < 2) return false;
+  const left = buffer.getChannelData(0);
+  const right = buffer.getChannelData(1);
+  const step = Math.max(1, Math.floor(left.length / 48000));
+  let side = 0;
+  let total = 0;
+  for (let i = 0; i < left.length; i += step) {
+    const difference = left[i] - right[i];
+    side += difference * difference;
+    total += left[i] * left[i] + right[i] * right[i];
+  }
+  return total > 0 && side / total > 0.02;
 }
 
 /**
  * Renders the clip in real time onto a canvas while replacing the original
- * dialogue: original voice is muted and each take plays at its timeline offset
- * on top of the background bed, which stays at its original level for the
- * whole clip and is never ducked under the dub. Runs entirely in the browser;
- * an ffmpeg.wasm or server-side merger can replace this function behind the
- * same signature.
+ * dialogue: each take plays at its timeline offset on top of the background
+ * bed. With a separated background stem the stem plays flat out for the whole
+ * clip and the original mix never plays; without one, the original mix is only
+ * heard between dialogue lines and is fully muted inside them. Runs entirely
+ * in the browser; an ffmpeg.wasm or server-side merger can replace this
+ * function behind the same signature.
  */
 export async function mergeDub({
   videoUrl,
   backgroundUrl,
   takes,
+  lines,
   watermark,
   onProgress,
   audioContext,
@@ -174,10 +202,11 @@ export async function mergeDub({
   rawGain.gain.value = 0;
   rawGain.connect(destination);
   source.connect(rawGain);
-  const processedGain = ctx.createGain();
-  processedGain.gain.value = 0;
-  processedGain.connect(destination);
-  if (!backgroundBuffer) connectVoiceRemover(ctx, source, processedGain);
+  const originalAudio = backgroundBuffer ? null : await decodeOriginalAudio(ctx, remoteObjectUrl ?? videoUrl);
+  const sideBuffer = originalAudio && hasStereoContent(originalAudio) ? originalAudio : null;
+  const sideGate = ctx.createGain();
+  sideGate.gain.value = 0;
+  sideGate.connect(destination);
   const backgroundGain = ctx.createGain();
   backgroundGain.gain.value = backgroundBuffer ? 1 : 0;
   backgroundGain.connect(destination);
@@ -238,10 +267,43 @@ export async function mergeDub({
     // The separated background stem plays flat out for the whole clip: no ducking under dialogue.
     backgroundGain.gain.setValueAtTime(1, now);
   } else {
-    // The raw mix never plays: its voice-reduced bed runs at full level for the whole clip so the
-    // background keeps its level under the dub and original voice never leaks through.
-    rawGain.gain.value = 0;
-    processedGain.gain.setValueAtTime(1, now);
+    // No separated stem: the original mix only plays between dialogue lines and is fully muted
+    // inside them, so the original voice can never leak under the dub. Stereo ambience (the side
+    // signal) is kept under the lines only when the track genuinely carries one.
+    const windows = buildSpeechWindows(lines, video.duration);
+    const rawEvents: Array<[number, number]> = [];
+    const sideEvents: Array<[number, number]> = [];
+    let cursor = 0;
+    for (const window of windows) {
+      if (window.start - cursor > 0.005) rawEvents.push([cursor, 1], [window.start, 0]);
+      sideEvents.push([window.start, 1], [window.end, 0]);
+      cursor = Math.max(cursor, window.end);
+    }
+    const clipEnd = Number.isFinite(video.duration) ? video.duration : cursor;
+    if (clipEnd - cursor > 0.005) rawEvents.push([cursor, 1]);
+    applyGate(rawGain.gain, rawEvents, now, startAt);
+    applyGate(sideGate.gain, sideEvents, now, startAt);
+    if (sideBuffer) {
+      const bed = ctx.createBufferSource();
+      bed.buffer = sideBuffer;
+      const splitter = ctx.createChannelSplitter(2);
+      const side = ctx.createGain();
+      side.gain.value = 0.9;
+      const invert = ctx.createGain();
+      invert.gain.value = -1;
+      const negate = ctx.createGain();
+      negate.gain.value = -1;
+      const merger = ctx.createChannelMerger(2);
+      bed.connect(splitter);
+      splitter.connect(side, 0);
+      splitter.connect(invert, 1);
+      invert.connect(side);
+      side.connect(merger, 0, 0);
+      side.connect(negate).connect(merger, 0, 1);
+      merger.connect(sideGate);
+      bed.start(startAt, video.currentTime);
+      sources.push(bed);
+    }
   }
   for (const { buffer, offset, maxDuration } of buffers) {
     const planned = startAt + offset;
