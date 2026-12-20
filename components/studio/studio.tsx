@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Wand2 } from "lucide-react";
+import { ArrowLeft, Download, Wand2 } from "lucide-react";
 import { addDub, useClip } from "@/lib/clip-store";
 import { mergeDub, pickAudioMime } from "@/lib/merge";
 import type { Clip, DubLine } from "@/lib/types";
@@ -445,12 +445,18 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
           {analysis ? `${analysis.segmentCount} replik · ${analysis.speakerCount} kişi` : "Analiz bekleniyor"}
         </p>
         <div className="overflow-hidden rounded-xl border border-border bg-card">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={clip.coverUrl} alt={`${clip.title} kapak görseli`} className="aspect-video w-full object-cover" />
+          <video
+            src={clip.videoUrl}
+            poster={clip.coverUrl.startsWith("/") ? clip.coverUrl : undefined}
+            controls
+            playsInline
+            preload="metadata"
+            className="aspect-video w-full bg-background object-contain"
+          />
         </div>
         <p className="leading-relaxed text-muted-foreground">
-          Bu klip dublasana.com&apos;dan geldi ve konuşmaları henüz zamanlanmamış. Aşağıdaki butonla ses sunucuda
-          çözümlenir; replikler ve konuşan kişiler otomatik çıkarılır, ardından seslendirmeye başlayabilirsin.
+          Bu klibin replikleri henüz hazırlanmamış. Aşağıdaki butonla ses sunucuda çözümlenir; replikler ve konuşan
+          kişiler otomatik çıkarılır, ardından seslendirmeye başlayabilirsin.
         </p>
         {canAnalyze && (
           <button
@@ -494,7 +500,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
             <p className="text-sm text-muted-foreground">
               {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${speakerCountLabel} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
             </p>
-            {canAnalyze && !analyzedLines && (
+            {canAnalyze && !analyzedLines && clip.lines.length === 0 && (
               <div className="mt-2 flex flex-col items-start gap-1">
                 <button
                   type="button"
@@ -509,15 +515,26 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
             )}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={finish}
-          disabled={!allRecorded || busy || !uploadsDone || Boolean(room && me?.ready)}
-          className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Wand2 className="size-4" aria-hidden="true" />
-          {room ? "Bitirdim, Hazırım" : "Otomatik Birleştir ve Önizle"}
-        </button>
+        <div className="flex items-center gap-2">
+          <a
+            href={`/api/clips/${clip.id}/download`}
+            className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            title="Videoyu indir"
+          >
+            <Download className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Videoyu İndir</span>
+            <span className="sr-only sm:hidden">{clip.title} videosunu indir</span>
+          </a>
+          <button
+            type="button"
+            onClick={finish}
+            disabled={!allRecorded || busy || !uploadsDone || Boolean(room && me?.ready)}
+            className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Wand2 className="size-4" aria-hidden="true" />
+            {room ? "Bitirdim, Hazırım" : "Otomatik Birleştir ve Önizle"}
+          </button>
+        </div>
       </div>
 
       {room && (

@@ -1,64 +1,55 @@
 import rawData from "@/data/clips.json";
-import type { Category, Clip, Difficulty } from "@/lib/types";
+import type { Category, Clip, Difficulty, DubLine } from "@/lib/types";
 
 interface RawRecord {
+  id: string;
   title: string;
+  duration: number;
+  creator: string;
   videoUrl: string;
   coverUrl: string;
-  description: string;
-  duration: string;
   sourceUrl: string;
-  credit: string;
+  lines: DubLine[];
 }
 
 const CATEGORY_RULES: Array<[Category, RegExp]> = [
-  ["Anime", /anime|toji|gojo|naruto|goku|jujutsu|one piece|sasuke/i],
-  ["Oyun", /valorant|minecraft|csgo|cs2|gta|fortnite|oyun|pubg|lol\b/i],
-  ["Film/Dizi", /ezel|kurtlar|s[ıi]f[ıi]r\s?bir|01 adana|adana|çukur|cukur|dizi|film|sezon|b[öo]l[üu]m|ramiz|prens/i],
-  ["Viral", /vine|shorts|tiktok|ssstik|viral|reels/i],
+  ["Anime", /anime|toji|gojo|naruto|goku|jujutsu|one piece|sasuke|fnaf/i],
+  ["Oyun", /valorant|minecraft|csgo|cs2|gta|fortnite|oyun|pubg|lol\b|league of legends|lolmoments/i],
+  ["Film/Dizi", /ezel|kurtlar|s[ıi]f[ıi]r\s?bir|01 adana|adana|çukur|cukur|dizi|film|sezon|b[öo]l[üu]m|prens|wolf of wall street|yahşi batı|keloğlan|küfürbaz/i],
+  ["Viral", /vine|shorts|tiktok|ssstik|viral|reels|cover/i],
 ];
 
-function parseDuration(value: string): number {
-  const match = /^PT(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/.exec(value);
-  if (!match) return 30;
-  const total = Number(match[1] ?? 0) * 60 + Number(match[2] ?? 0);
-  return total > 0 ? total : 30;
+function pickCategory(title: string, lines: DubLine[]): Category {
+  const haystack = `${title} ${lines.map((line) => line.text).join(" ").slice(0, 600)}`;
+  return CATEGORY_RULES.find(([, pattern]) => pattern.test(haystack))?.[0] ?? "Komedi";
 }
 
-function pickCategory(title: string): Category {
-  return CATEGORY_RULES.find(([, pattern]) => pattern.test(title))?.[0] ?? "Komedi";
-}
-
-function pickDifficulty(duration: number): Difficulty {
-  if (duration <= 20) return "Kolay";
+function pickDifficulty(duration: number, lineCount: number): Difficulty {
+  if (duration <= 20 && lineCount <= 8) return "Kolay";
   if (duration <= 45) return "Orta";
   return "Zor";
 }
 
-function uploaderOf(description: string): string | null {
-  const match = /sahnesinin (.+?) tarafından/.exec(description);
-  return match ? match[1] : null;
-}
-
 function toClip(record: RawRecord): Clip | null {
-  const slug = record.sourceUrl.split("/").pop();
-  if (!slug) return null;
-  const duration = parseDuration(record.duration);
-  const uploader = uploaderOf(record.description);
+  if (!/^[a-f0-9]{16,40}$/i.test(record.id)) return null;
+  if (!Array.isArray(record.lines) || record.lines.length === 0) return null;
+  const characters = [...new Set(record.lines.map((line) => line.character))];
   return {
-    id: `dsn-${slug}`.slice(0, 120).replace(/[^a-zA-Z0-9_-]/g, "-"),
+    id: `dsn-${record.id}`,
     title: record.title.trim().slice(0, 120),
-    category: pickCategory(record.title),
-    description: uploader ? `${uploader} tarafından paylaşılan sahne.` : "Topluluk tarafından paylaşılan sahne.",
+    category: pickCategory(record.title, record.lines),
+    description: record.creator
+      ? `${record.creator} tarafından paylaşılan orijinal sahne. Replikler hazır, dublajı sen yap.`
+      : "Orijinal sahne. Replikler hazır, dublajı sen yap.",
     videoUrl: record.videoUrl,
     coverUrl: record.coverUrl,
-    duration,
-    difficulty: pickDifficulty(duration),
-    lines: [],
-    segmentCount: null,
-    speakerCount: null,
+    duration: record.duration,
+    difficulty: pickDifficulty(record.duration, record.lines.length),
+    lines: record.lines,
+    segmentCount: record.lines.length,
+    speakerCount: characters.length,
     origin: "ornek",
-    credit: `${record.credit} · ${record.sourceUrl}`,
+    credit: `Dublasana · ${record.sourceUrl}`,
   };
 }
 
@@ -66,12 +57,9 @@ let cached: Clip[] | null = null;
 
 export function getDublasanaClips(): Clip[] {
   if (cached) return cached;
-  const seen = new Set<string>();
   cached = (rawData.records as RawRecord[]).flatMap((record) => {
     const clip = toClip(record);
-    if (!clip || seen.has(clip.id)) return [];
-    seen.add(clip.id);
-    return [clip];
+    return clip ? [clip] : [];
   });
   return cached;
 }

@@ -16,6 +16,7 @@ import {
 } from "@/lib/room-client";
 import { useProfile } from "@/lib/profile";
 import { CharacterPicker } from "@/components/studio/character-picker";
+import { ClipThumb } from "@/components/media/clip-thumb";
 import { StudioSession } from "@/components/studio/studio";
 import { Avatar } from "@/components/profile/profile-gate";
 
@@ -369,8 +370,13 @@ function ClipStep({
                   disabled={busyId !== null}
                   className="flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-left transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.coverUrl || "/placeholder.svg"} alt="" loading="lazy" className="aspect-video w-full object-cover" />
+                  <ClipThumb
+                    coverUrl={c.coverUrl}
+                    videoUrl={c.videoUrl}
+                    title={c.title}
+                    sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
+                    className="aspect-video w-full"
+                  />
                   <span className="flex flex-col gap-0.5 p-3">
                     <span className="line-clamp-2 font-semibold">{busyId === c.id ? "Hazırlanıyor…" : c.title}</span>
                     <span className="text-xs text-muted-foreground">
