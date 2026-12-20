@@ -13,6 +13,7 @@ import {
   loadRoom,
   newToken,
 } from "@/lib/rooms-server";
+import type { Clip } from "@/lib/types";
 
 type Ctx = { params: Promise<{ code: string; action: string }> };
 
@@ -22,6 +23,25 @@ function extensionFor(mime: string) {
   if (mime.includes("mp4")) return "m4a";
   if (mime.includes("ogg")) return "ogg";
   return "webm";
+}
+
+// Klipteki tüm roller alınıp oda sahibi de bir rol seçtiyse dublajı otomatik başlat.
+async function startIfAllRolesTaken(roomId: string, clip: Clip) {
+  const { data } = await db()
+    .from("dub_room_members")
+    .select("characters")
+    .eq("room_id", roomId)
+    .order("joined_at");
+  const members = (data ?? []) as { characters: string[] }[];
+  const covered = new Set(members.flatMap((m) => m.characters));
+  const allRolesTaken = clipCharacters(clip).every((c) => covered.has(c));
+  if (!allRolesTaken || !members[0] || members[0].characters.length === 0) return;
+  await db().from("dub_room_members").update({ ready: false }).eq("room_id", roomId);
+  await db()
+    .from("dub_rooms")
+    .update({ started_at: new Date().toISOString(), merged_at: null })
+    .eq("id", roomId)
+    .is("started_at", null);
 }
 
 export async function POST(request: Request, { params }: Ctx) {
@@ -45,7 +65,7 @@ export async function POST(request: Request, { params }: Ctx) {
     });
     if (error) {
       return error.message.includes("room_full")
-        ? jsonError(`Oda dolu (en fazla ${room.max_members} kişi).`, 409)
+        ? jsonError("Oda dolu. En fazla 8 kişi aynı odada olabilir.", 409)
         : jsonError("Odaya katılınamadı.", 500);
     }
     return jsonOk({ token });
@@ -82,12 +102,20 @@ export async function POST(request: Request, { params }: Ctx) {
       return jsonError("Geçersiz karakter seçimi.", 400);
     }
     const characters = [...new Set(requested as string[])];
-    const { data, error } = await db().rpc("dub_claim_characters", {
-      p_member: member.id,
-      p_characters: characters,
-    });
-    if (error) return jsonError("Karakter seçilemedi.", 500);
-    if (!data) return jsonError("Seçtiğin karakterlerden biri başkası tarafından alındı.", 409);
+    if (characters.length === 0) {
+      const { error } = await db()
+        .from("dub_room_members")
+        .update({ characters: [], ready: false })
+        .eq("id", member.id);
+      if (error) return jsonError("Karakter seçilemedi.", 500);
+    } else {
+      const { data, error } = await db().rpc("dub_claim_characters", {
+        p_member: member.id,
+        p_characters: characters,
+      });
+      if (error) return jsonError("Karakter seçilemedi.", 500);
+      if (!data) return jsonError("Seçtiğin karakterlerden biri başkası tarafından alındı.", 409);
+    }
 
     const ownLineIds = clip.lines.filter((l) => characters.includes(l.character)).map((l) => l.id);
     const { data: stale } = await db().from("dub_room_takes").select("id,storage_path,line_id").eq("member_id", member.id);
@@ -98,16 +126,22 @@ export async function POST(request: Request, { params }: Ctx) {
       await db().from("dub_room_takes").delete().in("id", removable.map((t) => t.id));
       await db().storage.from(TAKES_BUCKET).remove(removable.map((t) => t.storage_path));
     }
+    await startIfAllRolesTaken(room.id, clip);
     return jsonOk({ ok: true });
   }
 
   if (action === "start") {
     if (room.started_at) return jsonOk({ ok: true });
     if (!(await isRoomHost(room, member))) return jsonError("Dublajı yalnızca oda sahibi başlatabilir.", 403);
-    const { data: members } = await db().from("dub_room_members").select("characters").eq("room_id", room.id);
-    const list = (members ?? []) as { characters: string[] }[];
-    if (list.length === 0 || list.some((m) => m.characters.length === 0)) {
-      return jsonError("Herkesin rol seçmesi gerekiyor.", 409);
+    const { data: members } = await db()
+      .from("dub_room_members")
+      .select("characters")
+      .eq("room_id", room.id)
+      .order("joined_at")
+      .limit(1);
+    const host = ((members ?? []) as { characters: string[] }[])[0];
+    if (!host || host.characters.length === 0) {
+      return jsonError("Başlamadan önce sen de bir rol seçmelisin.", 409);
     }
     await db().from("dub_room_members").update({ ready: false }).eq("room_id", room.id);
     const { error } = await db()

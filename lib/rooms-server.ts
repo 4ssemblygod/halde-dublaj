@@ -166,7 +166,6 @@ export async function buildRoomState(room: RoomRow, member: MemberRow | null) {
     code: room.code,
     clipId: room.clip_id,
     hasPassword: Boolean(room.password_hash),
-    maxMembers: room.max_members,
     memberCount: members.length,
     started: Boolean(room.started_at),
     merged: Boolean(room.merged_at),
