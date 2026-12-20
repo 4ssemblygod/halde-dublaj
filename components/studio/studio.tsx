@@ -312,15 +312,16 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
           }),
       );
       const all = [...own, ...others];
+      const lineById = new Map(clip.lines.map((l) => [l.id, l]));
       const output = await mergeDub({
         videoUrl: clip.videoUrl,
         backgroundUrl: clip.backgroundUrl,
         audioContext,
         watermark: "Halde Dublaj",
-        takes: all,
-        keepOriginal: clip.lines
-          .filter((l) => !all.some((t) => t.lineId === l.id))
-          .map((l) => ({ start: l.start, end: l.end + 0.25 })),
+        takes: all.map((t) => {
+          const line = lineById.get(t.lineId);
+          return { blob: t.blob, offset: t.offset, maxDuration: line ? Math.max(0.2, line.end - t.offset) : undefined };
+        }),
         onProgress: (progress) => setMerge({ status: "merging", progress }),
       });
       const url = URL.createObjectURL(output.blob);
@@ -562,7 +563,8 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
               <div>
                 <h2 className="font-heading font-bold">Hangi karakterleri seslendireceksin?</h2>
                 <p className="text-sm text-muted-foreground">
-                  Seçmediğin karakterlerde orijinal ses olduğu gibi kalır.
+                  Orijinal karakter sesleri kaldırılır; seçmediğin karakterlerin replikleri sessiz kalır, yalnızca
+                  arka plan sesi duyulur.
                 </p>
               </div>
               <CharacterPicker characters={characters} selected={selected} disabled={busy} onToggle={toggleCharacter} />
