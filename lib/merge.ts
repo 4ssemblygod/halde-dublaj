@@ -58,6 +58,13 @@ const SPEECH_PAD_START = 0.06;
 const SPEECH_PAD_END = 0.12;
 const GATE_RAMP = 0.02;
 
+const STEM_MIN_QUALITY = 0.35;
+const STEM_MAX_GAIN = 1.6;
+const MIN_GAP_SECONDS = 0.3;
+const MAX_BED_SEGMENT_SECONDS = 3;
+const MAX_BED_TOTAL_SECONDS = 12;
+const BED_FADE_SECONDS = 0.035;
+
 /** Dialogue spans where the original mix must stay silent, padded slightly so word tails are covered. */
 function buildSpeechWindows(lines: Array<{ start: number; end: number }> | undefined, duration: number): SpeechWindow[] {
   const limit = Number.isFinite(duration) && duration > 0 ? duration : Number.POSITIVE_INFINITY;
@@ -99,20 +106,135 @@ function scheduleGate(
   }
 }
 
-/** True only when the track really carries a stereo ambience (L - R); mono and dual-mono tracks do not. */
-function hasStereoContent(buffer: AudioBuffer) {
-  if (buffer.numberOfChannels < 2) return false;
-  const left = buffer.getChannelData(0);
-  const right = buffer.getChannelData(1);
-  const step = Math.max(1, Math.floor(left.length / 48000));
-  let side = 0;
-  let total = 0;
-  for (let i = 0; i < left.length; i += step) {
-    const difference = left[i] - right[i];
-    side += difference * difference;
-    total += left[i] * left[i] + right[i] * right[i];
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Dialogue-free stretches of the clip: the only parts where the original mix is guaranteed voice-free. */
+function gapSegments(windows: SpeechWindow[], duration: number): SpeechWindow[] {
+  const gaps: SpeechWindow[] = [];
+  let cursor = 0;
+  for (const window of windows) {
+    if (window.start - cursor >= MIN_GAP_SECONDS) gaps.push({ start: cursor, end: window.start });
+    cursor = Math.max(cursor, window.end);
   }
-  return total > 0 && side / total > 0.02;
+  const tail = Number.isFinite(duration) && duration > 0 ? duration - 0.04 : Number.POSITIVE_INFINITY;
+  if (tail - cursor >= MIN_GAP_SECONDS) gaps.push({ start: cursor, end: tail });
+  return gaps;
+}
+
+/**
+ * Compares a separated background stem with the original mix over the dialogue-free gaps.
+ * A low correlation means the stem is missing the scene's real ambience (or is mis-scaled), so it is dropped.
+ */
+function matchStem(original: AudioBuffer, stem: AudioBuffer, gaps: SpeechWindow[], duration: number) {
+  const rate = original.sampleRate;
+  const ratio = stem.sampleRate / rate;
+  const regions = gaps.length > 0 ? gaps : [{ start: 0, end: Math.min(duration, original.duration) }];
+  const left = original.getChannelData(0);
+  const right = original.numberOfChannels > 1 ? original.getChannelData(1) : left;
+  const stemChannels: Float32Array[] = [];
+  for (let c = 0; c < stem.numberOfChannels; c++) stemChannels.push(stem.getChannelData(c));
+  const stride = Math.max(1, Math.floor(rate / 12000));
+  let dot = 0;
+  let stemEnergy = 0;
+  let originalEnergy = 0;
+  for (const region of regions) {
+    const from = Math.max(0, Math.floor(region.start * rate) + 200);
+    const to = Math.min(left.length, Math.ceil(region.end * rate) - 200);
+    for (let i = from; i < to; i += stride) {
+      const index = Math.floor(i * ratio);
+      if (index >= stemChannels[0].length) break;
+      const o = (left[i] + right[i]) / 2;
+      let s = 0;
+      for (const channel of stemChannels) s += channel[index];
+      s /= stemChannels.length;
+      dot += o * s;
+      stemEnergy += s * s;
+      originalEnergy += o * o;
+    }
+  }
+  if (stemEnergy <= 0 || originalEnergy <= 0) return { quality: 0, gain: 1 };
+  return { quality: dot / Math.sqrt(stemEnergy * originalEnergy), gain: dot / stemEnergy };
+}
+
+/**
+ * Builds a seamless-enough ambience loop out of the clip's own dialogue-free stretches, used under the
+ * dialogue when the clip has no usable separated stem so birds, room tone and score do not drop out.
+ */
+async function buildAmbienceLoop(original: AudioBuffer, gaps: SpeechWindow[]): Promise<AudioBuffer | null> {
+  const pieces: Array<{ start: number; length: number; at: number }> = [];
+  let cursor = 0;
+  for (const gap of gaps) {
+    const usable = Math.min(gap.end, original.duration) - gap.start - 0.06;
+    const length = Math.min(usable, MAX_BED_SEGMENT_SECONDS);
+    if (length < MIN_GAP_SECONDS) continue;
+    pieces.push({ start: gap.start + 0.03, length, at: cursor });
+    cursor += length;
+    if (cursor >= MAX_BED_TOTAL_SECONDS) break;
+  }
+  if (pieces.length === 0 || cursor < MIN_GAP_SECONDS) return null;
+  const channels = Math.min(2, original.numberOfChannels);
+  const loop = new OfflineAudioContext(channels, Math.max(1, Math.ceil(cursor * original.sampleRate)), original.sampleRate);
+  for (const piece of pieces) {
+    const node = loop.createBufferSource();
+    node.buffer = original;
+    const envelope = loop.createGain();
+    const fade = Math.min(BED_FADE_SECONDS, piece.length / 3);
+    envelope.gain.setValueAtTime(0, piece.at);
+    envelope.gain.linearRampToValueAtTime(1, piece.at + fade);
+    envelope.gain.setValueAtTime(1, Math.max(piece.at + fade, piece.at + piece.length - fade));
+    envelope.gain.linearRampToValueAtTime(0, piece.at + piece.length);
+    node.connect(envelope).connect(loop.destination);
+    node.start(piece.at, piece.start, piece.length);
+  }
+  return loop.startRendering();
+}
+
+interface AmbiencePlan {
+  ambienceBuffer: AudioBuffer | null;
+  ambienceGain: number;
+  ambienceLoop: boolean;
+  /** Raw original mix: only audible in the gaps between dialogue lines. */
+  rawEvents: Array<[number, number]>;
+  /** Background stem or gap-built bed: only audible inside the dialogue windows. */
+  ambienceEvents: Array<[number, number]>;
+}
+
+async function planAmbience(
+  originalBuffer: AudioBuffer | null,
+  backgroundBuffer: AudioBuffer | null,
+  lines: MergeOptions["lines"],
+  duration: number,
+): Promise<AmbiencePlan> {
+  const windows = buildSpeechWindows(lines, duration);
+  const gaps = gapSegments(windows, duration);
+  const rawEvents: Array<[number, number]> = [];
+  const ambienceEvents: Array<[number, number]> = [];
+  let cursor = 0;
+  for (const window of windows) {
+    if (window.start - cursor > 0.005) rawEvents.push([cursor, 1], [window.start, 0]);
+    ambienceEvents.push([window.start, 1], [window.end, 0]);
+    cursor = Math.max(cursor, window.end);
+  }
+  if (Number.isFinite(duration) && duration - cursor > 0.005) rawEvents.push([cursor, 1]);
+
+  let ambienceBuffer: AudioBuffer | null = null;
+  let ambienceGain = 1;
+  let ambienceLoop = false;
+  if (backgroundBuffer) {
+    const match = originalBuffer ? matchStem(originalBuffer, backgroundBuffer, gaps, duration) : null;
+    if (!match || match.quality >= STEM_MIN_QUALITY) {
+      ambienceBuffer = backgroundBuffer;
+      ambienceGain = match ? clamp(match.gain * 1.15, 0.9, STEM_MAX_GAIN) : 1;
+    }
+  }
+  if (!ambienceBuffer && originalBuffer) {
+    ambienceBuffer = await buildAmbienceLoop(originalBuffer, gaps);
+    ambienceGain = 0.95;
+    ambienceLoop = true;
+  }
+  return { ambienceBuffer, ambienceGain, ambienceLoop, rawEvents, ambienceEvents };
 }
 
 function drawWatermark(
@@ -194,70 +316,44 @@ async function remuxDub(
     }),
   );
 
-  const backgroundBuffer = backgroundUrl
-    ? await fetch(backgroundUrl)
-        .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("Arka plan sesi indirilemedi."))))
-        .then((data) => ctx.decodeAudioData(data))
-        .catch(() => null)
-    : null;
-  const originalBuffer = backgroundBuffer ? null : await decodeBuffer(ctx, videoBlob).catch(() => null);
+  const [backgroundBuffer, originalBuffer] = await Promise.all([
+    backgroundUrl
+      ? fetch(backgroundUrl)
+          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("Arka plan sesi indirilemedi."))))
+          .then((data) => ctx.decodeAudioData(data))
+          .catch(() => null)
+      : Promise.resolve(null),
+    decodeBuffer(ctx, videoBlob).catch(() => null),
+  ]);
+  const plan = await planAmbience(originalBuffer, backgroundBuffer, lines, duration);
   onProgress?.(0.25);
 
   const offline = new OfflineAudioContext(2, Math.max(1, Math.ceil(duration * MIX_SAMPLE_RATE)), MIX_SAMPLE_RATE);
   const destination = offline.destination;
 
-  if (backgroundBuffer) {
-    // The separated background stem plays flat out for the whole clip: no ducking under dialogue.
-    const bg = offline.createBufferSource();
-    bg.buffer = backgroundBuffer;
-    bg.connect(destination);
-    bg.start(0);
-  } else if (originalBuffer) {
-    // No separated stem: the original mix only plays between dialogue lines and is fully muted
-    // inside them, so the original voice can never leak under the dub. Stereo ambience (the side
-    // signal) is kept under the lines only when the track genuinely carries one.
-    const windows = buildSpeechWindows(lines, duration);
-    const rawEvents: Array<[number, number]> = [];
-    const sideEvents: Array<[number, number]> = [];
-    let cursor = 0;
-    for (const window of windows) {
-      if (window.start - cursor > 0.005) rawEvents.push([cursor, 1], [window.start, 0]);
-      sideEvents.push([window.start, 1], [window.end, 0]);
-      cursor = Math.max(cursor, window.end);
-    }
-    if (duration - cursor > 0.005) rawEvents.push([cursor, 1]);
-
+  if (originalBuffer) {
+    // The untouched original mix plays between dialogue lines: full-fidelity birds, room tone and score.
     const raw = offline.createBufferSource();
     raw.buffer = originalBuffer;
     const rawGate = offline.createGain();
     rawGate.gain.value = 0;
     raw.connect(rawGate).connect(destination);
-    scheduleGate(rawGate.gain, rawEvents);
+    scheduleGate(rawGate.gain, plan.rawEvents);
     raw.start(0);
-
-    if (hasStereoContent(originalBuffer)) {
-      const bed = offline.createBufferSource();
-      bed.buffer = originalBuffer;
-      const sideGate = offline.createGain();
-      sideGate.gain.value = 0;
-      const splitter = offline.createChannelSplitter(2);
-      const side = offline.createGain();
-      side.gain.value = 0.9;
-      const invert = offline.createGain();
-      invert.gain.value = -1;
-      const negate = offline.createGain();
-      negate.gain.value = -1;
-      const merger = offline.createChannelMerger(2);
-      bed.connect(splitter);
-      splitter.connect(side, 0);
-      splitter.connect(invert, 1);
-      invert.connect(side);
-      side.connect(merger, 0, 0);
-      side.connect(negate).connect(merger, 0, 1);
-      merger.connect(sideGate).connect(destination);
-      scheduleGate(sideGate.gain, sideEvents);
-      bed.start(0);
-    }
+  }
+  if (plan.ambienceBuffer) {
+    // Under the dialogue: the separated stem when it matches the scene, otherwise a bed built from
+    // the clip's own dialogue-free stretches. The original voice is never part of this signal.
+    const ambience = offline.createBufferSource();
+    ambience.buffer = plan.ambienceBuffer;
+    ambience.loop = plan.ambienceLoop;
+    const ambienceGate = offline.createGain();
+    ambienceGate.gain.value = 0;
+    const ambienceLevel = offline.createGain();
+    ambienceLevel.gain.value = plan.ambienceGain;
+    ambience.connect(ambienceLevel).connect(ambienceGate).connect(destination);
+    scheduleGate(ambienceGate.gain, plan.ambienceEvents);
+    ambience.start(0);
   }
 
   for (const take of decodedTakes) {
@@ -420,13 +516,16 @@ async function recordDub(
         buffer: await decodeBuffer(ctx, take.blob),
       })),
     );
-    const backgroundBuffer = backgroundUrl
-      ? await fetch(backgroundUrl)
-          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("Arka plan sesi indirilemedi."))))
-          .then((data) => ctx.decodeAudioData(data))
-          .catch(() => null)
-      : null;
-    const originalBuffer = backgroundBuffer ? null : await decodeBuffer(ctx, videoBlob).catch(() => null);
+    const [backgroundBuffer, originalBuffer] = await Promise.all([
+      backgroundUrl
+        ? fetch(backgroundUrl)
+            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("Arka plan sesi indirilemedi."))))
+            .then((data) => ctx.decodeAudioData(data))
+            .catch(() => null)
+        : Promise.resolve(null),
+      decodeBuffer(ctx, videoBlob).catch(() => null),
+    ]);
+    const plan = await planAmbience(originalBuffer, backgroundBuffer, lines, video.duration);
 
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth || 1280;
@@ -440,13 +539,11 @@ async function recordDub(
     rawGain.gain.value = 0;
     rawGain.connect(destination);
     source.connect(rawGain);
-    const sideBuffer = originalBuffer && hasStereoContent(originalBuffer) ? originalBuffer : null;
-    const sideGate = ctx.createGain();
-    sideGate.gain.value = 0;
-    sideGate.connect(destination);
-    const backgroundGain = ctx.createGain();
-    backgroundGain.gain.value = backgroundBuffer ? 1 : 0;
-    backgroundGain.connect(destination);
+    const ambienceGate = ctx.createGain();
+    ambienceGate.gain.value = 0;
+    const ambienceLevel = ctx.createGain();
+    ambienceLevel.gain.value = plan.ambienceGain;
+    ambienceLevel.connect(ambienceGate).connect(destination);
     const voiceGain = ctx.createGain();
     voiceGain.gain.value = 1;
     voiceGain.connect(destination);
@@ -488,46 +585,16 @@ async function recordDub(
     await video.play();
     const now = ctx.currentTime;
     const startAt = now - video.currentTime;
-    if (backgroundBuffer) {
-      const bg = ctx.createBufferSource();
-      bg.buffer = backgroundBuffer;
-      bg.connect(backgroundGain);
-      bg.start(now, video.currentTime);
-      sources.push(bg);
-    } else {
-      const windows = buildSpeechWindows(lines, video.duration);
-      const rawEvents: Array<[number, number]> = [];
-      const sideEvents: Array<[number, number]> = [];
-      let cursor = 0;
-      for (const window of windows) {
-        if (window.start - cursor > 0.005) rawEvents.push([cursor, 1], [window.start, 0]);
-        sideEvents.push([window.start, 1], [window.end, 0]);
-        cursor = Math.max(cursor, window.end);
-      }
-      if (Number.isFinite(video.duration) && video.duration - cursor > 0.005) rawEvents.push([cursor, 1]);
-      scheduleGate(rawGain.gain, rawEvents, { base: startAt, floor: now });
-      scheduleGate(sideGate.gain, sideEvents, { base: startAt, floor: now });
-      if (sideBuffer) {
-        const bed = ctx.createBufferSource();
-        bed.buffer = sideBuffer;
-        const splitter = ctx.createChannelSplitter(2);
-        const side = ctx.createGain();
-        side.gain.value = 0.9;
-        const invert = ctx.createGain();
-        invert.gain.value = -1;
-        const negate = ctx.createGain();
-        negate.gain.value = -1;
-        const merger = ctx.createChannelMerger(2);
-        bed.connect(splitter);
-        splitter.connect(side, 0);
-        splitter.connect(invert, 1);
-        invert.connect(side);
-        side.connect(merger, 0, 0);
-        side.connect(negate).connect(merger, 0, 1);
-        merger.connect(sideGate);
-        bed.start(startAt, video.currentTime);
-        sources.push(bed);
-      }
+    scheduleGate(rawGain.gain, plan.rawEvents, { base: startAt, floor: now });
+    scheduleGate(ambienceGate.gain, plan.ambienceEvents, { base: startAt, floor: now });
+    if (plan.ambienceBuffer) {
+      const bed = ctx.createBufferSource();
+      bed.buffer = plan.ambienceBuffer;
+      bed.loop = plan.ambienceLoop;
+      bed.connect(ambienceLevel);
+      const offset = video.currentTime % plan.ambienceBuffer.duration;
+      bed.start(now, offset);
+      sources.push(bed);
     }
     for (const { buffer, offset, maxDuration } of buffers) {
       const planned = startAt + offset;

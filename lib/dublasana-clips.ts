@@ -48,6 +48,7 @@ function toClip(record: RawRecord): Clip | null {
     lines: record.lines,
     segmentCount: record.lines.length,
     speakerCount: characters.length,
+    analyzed: false,
     origin: "ornek",
     credit: `Dublasana · ${record.sourceUrl}`,
   };

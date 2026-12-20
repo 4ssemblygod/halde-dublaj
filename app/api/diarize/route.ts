@@ -1,6 +1,6 @@
 import { getClipById, isAllowedMediaUrl, saveAnalysis } from "@/lib/catalog-server";
 import { getDublasanaClips } from "@/lib/dublasana-clips";
-import { segmentsToLines } from "@/lib/segments";
+import { inheritCharacterNames, segmentsToLines } from "@/lib/segments";
 
 export const maxDuration = 60;
 
@@ -112,7 +112,8 @@ export async function POST(request: Request) {
   if (known && known.videoUrl !== body.url) {
     return Response.json({ error: "Klip ile medya adresi eşleşmiyor." }, { status: 400 });
   }
-  if (known && known.lines.length > 0 && known.segmentCount != null) {
+  // Only a saved analysis counts as cached; the source site's rough captions are re-transcribed once and then reused.
+  if (known?.analyzed && known.lines.length > 0) {
     return Response.json({
       lines: known.lines,
       segmentCount: known.lines.length,
@@ -124,7 +125,8 @@ export async function POST(request: Request) {
   const endpoint = new URL("https://api.deepgram.com/v1/listen");
   endpoint.searchParams.set("model", "nova-3");
   endpoint.searchParams.set("language", "tr");
-  endpoint.searchParams.set("diarize", "true");
+  // The latest diarization model separates close voices noticeably better than the default v1.
+  endpoint.searchParams.set("diarize_model", "latest");
   endpoint.searchParams.set("utterances", "true");
   endpoint.searchParams.set("punctuate", "true");
 
@@ -156,7 +158,8 @@ export async function POST(request: Request) {
     }));
   }
 
-  const lines = segmentsToLines(segments, known?.duration ?? 0);
+  const transcribed = segmentsToLines(segments, known?.duration ?? 0);
+  const lines = known ? inheritCharacterNames(transcribed, known.lines) : transcribed;
   const speakerCount = new Set(lines.map((line) => line.character)).size;
   if (known && lines.length > 0) {
     try {

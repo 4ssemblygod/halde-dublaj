@@ -36,6 +36,7 @@ interface ClipSummary {
   duration: number;
   videoUrl: string;
   analyzed: boolean;
+  verified?: boolean;
   speakerCount: number | null;
 }
 
@@ -400,7 +401,7 @@ function ClipStep({
     setBusyId(clip.id);
     setError(null);
     try {
-      if (!clip.analyzed) {
+      if (!clip.analyzed || !clip.verified) {
         setStatus("Klip analiz ediliyor, replikler ve karakterler çıkarılıyor…");
         const response = await fetch("/api/diarize", {
           method: "POST",
@@ -408,8 +409,10 @@ function ClipStep({
           body: JSON.stringify({ url: clip.videoUrl, clipId: clip.id }),
         });
         const result = (await response.json().catch(() => ({}))) as { segmentCount?: number; error?: string };
-        if (!response.ok) throw new Error(result.error ?? "Klip analiz edilemedi.");
-        if (!result.segmentCount) throw new Error("Bu klipte konuşma algılanamadı.");
+        if (!response.ok) {
+          // Rough captions already exist, so a missing transcription key must not block the room.
+          if (!clip.analyzed) throw new Error(result.error ?? "Klip analiz edilemedi.");
+        } else if (!result.segmentCount) throw new Error("Bu klipte konuşma algılanamadı.");
       }
       setStatus("Klip odaya ekleniyor…");
       await roomRequest(`/${code}/clip`, token, { json: { clipId: clip.id } });

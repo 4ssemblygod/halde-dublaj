@@ -26,6 +26,8 @@ export interface Clip {
   lines: DubLine[];
   segmentCount?: number | null;
   speakerCount?: number | null;
+  /** True when the lines come from a saved server-side transcription instead of rough source captions. */
+  analyzed?: boolean;
   origin: "ornek" | "kullanici";
   credit?: string;
 }
