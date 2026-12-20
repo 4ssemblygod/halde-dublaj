@@ -312,12 +312,16 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
           }),
       );
       const all = [...own, ...others];
+      const lineById = new Map(clip.lines.map((l) => [l.id, l]));
       const output = await mergeDub({
         videoUrl: clip.videoUrl,
         backgroundUrl: clip.backgroundUrl,
         audioContext,
         watermark: "Halde Dublaj",
-        takes: all,
+        takes: all.map((t) => {
+          const line = lineById.get(t.lineId);
+          return { blob: t.blob, offset: t.offset, maxDuration: line ? Math.max(0.2, line.end - t.offset) : undefined };
+        }),
         onProgress: (progress) => setMerge({ status: "merging", progress }),
       });
       const url = URL.createObjectURL(output.blob);

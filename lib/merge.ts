@@ -5,6 +5,8 @@ import { fetchRemoteVideoBlob, isRemoteMediaUrl } from "./media";
 export interface DubTake {
   blob: Blob;
   offset: number;
+  /** Length of the dialogue line: anything the take plays past this is cut. */
+  maxDuration?: number;
 }
 
 export interface MergeOptions {
@@ -148,6 +150,7 @@ export async function mergeDub({
   const buffers = await Promise.all(
     takes.map(async (take) => ({
       offset: take.offset,
+      maxDuration: take.maxDuration,
       buffer: await ctx.decodeAudioData(await take.blob.arrayBuffer()),
     })),
   );
@@ -240,11 +243,23 @@ export async function mergeDub({
     rawGain.gain.value = 0;
     processedGain.gain.setValueAtTime(1, now);
   }
-  for (const { buffer, offset } of buffers) {
+  for (const { buffer, offset, maxDuration } of buffers) {
+    const planned = startAt + offset;
+    const at = Math.max(ctx.currentTime, planned);
+    let length = maxDuration != null ? Math.min(buffer.duration, maxDuration) : buffer.duration;
+    if (at > planned) length -= at - planned;
+    if (length <= 0.01) continue;
     const node = ctx.createBufferSource();
     node.buffer = buffer;
-    node.connect(voiceGain);
-    node.start(Math.max(ctx.currentTime, startAt + offset));
+    const takeGain = ctx.createGain();
+    takeGain.gain.setValueAtTime(1, at);
+    if (length < buffer.duration) {
+      // Short fade so cutting the take at the line's end does not click.
+      takeGain.gain.setValueAtTime(1, Math.max(at, at + length - 0.03));
+      takeGain.gain.linearRampToValueAtTime(0, at + length);
+    }
+    node.connect(takeGain).connect(voiceGain);
+    node.start(at, 0, length);
     sources.push(node);
   }
   loop();
