@@ -318,9 +318,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         audioContext,
         watermark: "Halde Dublaj",
         takes: all,
-        keepOriginal: clip.lines
-          .filter((l) => !all.some((t) => t.lineId === l.id))
-          .map((l) => ({ start: l.start, end: l.end + 0.25 })),
+        dialogue: clip.lines.map((l) => ({ start: l.start, end: l.end })),
         onProgress: (progress) => setMerge({ status: "merging", progress }),
       });
       const url = URL.createObjectURL(output.blob);
@@ -562,7 +560,8 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
               <div>
                 <h2 className="font-heading font-bold">Hangi karakterleri seslendireceksin?</h2>
                 <p className="text-sm text-muted-foreground">
-                  Seçmediğin karakterlerde orijinal ses olduğu gibi kalır.
+                  Orijinal karakter sesleri kaldırılır; seçmediğin karakterlerin replikleri sessiz kalır, yalnızca
+                  arka plan sesi duyulur.
                 </p>
               </div>
               <CharacterPicker characters={characters} selected={selected} disabled={busy} onToggle={toggleCharacter} />
