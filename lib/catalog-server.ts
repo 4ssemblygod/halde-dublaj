@@ -1,3 +1,5 @@
+import { SAMPLE_CLIPS, getSampleClip } from "@/lib/clips";
+import { getDublasanaClip, getDublasanaClips } from "@/lib/dublasana-clips";
 import type { Clip, DubLine } from "@/lib/types";
 
 interface CatalogRow {
@@ -81,6 +83,59 @@ export async function getCatalogClips(): Promise<Clip[]> {
   } catch {
     return [];
   }
+}
+
+export async function getAllClips(): Promise<Clip[]> {
+  const catalog = await getCatalogClips();
+  const analyzed = new Map(catalog.map((clip) => [clip.id, clip]));
+  const base = [...SAMPLE_CLIPS, ...getDublasanaClips()].map((clip) => analyzed.get(clip.id) ?? clip);
+  const baseIds = new Set(base.map((clip) => clip.id));
+  return [...catalog.filter((clip) => !baseIds.has(clip.id)), ...base];
+}
+
+export async function getClipById(id: string): Promise<Clip | null> {
+  const sample = getSampleClip(id);
+  if (sample) return sample;
+  try {
+    const response = await catalogRequest(
+      `catalog_clips?id=eq.${encodeURIComponent(id)}&select=id,title,category,description,video_url,background_url,cover_url,duration,difficulty,lines,origin,credit,segment_count,speaker_count`,
+    );
+    if (response.ok) {
+      const rows = (await response.json()) as CatalogRow[];
+      if (Array.isArray(rows) && rows[0]) return toClip(rows[0]);
+    }
+  } catch {}
+  return getDublasanaClip(id) ?? null;
+}
+
+/** Stores the analysis once so every later visit and every room reuses it instead of paying for a new transcription. */
+export async function saveAnalysis(clipId: string, lines: DubLine[], speakerCount: number) {
+  const analysis = { lines, segment_count: lines.length, speaker_count: speakerCount, analyzed_at: new Date().toISOString() };
+  const source = getDublasanaClip(clipId);
+  const response = source
+    ? await catalogRequest("catalog_clips?on_conflict=id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({
+          id: source.id,
+          title: source.title,
+          category: source.category,
+          description: source.description,
+          video_url: source.videoUrl,
+          cover_url: source.coverUrl,
+          duration: source.duration,
+          difficulty: source.difficulty,
+          origin: "ornek",
+          credit: source.credit ?? null,
+          ...analysis,
+        }),
+      })
+    : await catalogRequest(`catalog_clips?id=eq.${encodeURIComponent(clipId)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(analysis),
+      });
+  if (!response.ok) console.error("[catalog] analysis could not be saved", response.status);
 }
 
 export function mapCatalogInput(input: unknown): CatalogImportRow | null {

@@ -33,6 +33,7 @@ export async function POST(request: Request, { params }: Ctx) {
     const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
     const name = cleanName(body?.name);
     if (!name) return jsonError("1–24 karakterlik bir isim yaz.", 400);
+    if (room.started_at) return jsonError("Bu oda dublaja başladı, artık katılınamıyor.", 409);
     const check = await checkRoomPassword(room, body?.password);
     if (check === "locked") return jsonError("Çok fazla hatalı deneme. Birkaç dakika sonra tekrar dene.", 429);
     if (check === "wrong") return jsonError("Şifre yanlış.", 403);
@@ -69,6 +70,7 @@ export async function POST(request: Request, { params }: Ctx) {
   if (!clip) return jsonError("Klip bulunamadı.", 404);
 
   if (action === "characters") {
+    if (room.started_at) return jsonError("Dublaj başladı, roller değiştirilemez.", 409);
     const body = (await request.json().catch(() => null)) as { characters?: unknown } | null;
     const allowed = clipCharacters(clip);
     const requested = body?.characters;
@@ -98,6 +100,37 @@ export async function POST(request: Request, { params }: Ctx) {
     }
     return jsonOk({ ok: true });
   }
+
+  if (action === "start") {
+    if (room.started_at) return jsonOk({ ok: true });
+    if (!(await isRoomHost(room, member))) return jsonError("Dublajı yalnızca oda sahibi başlatabilir.", 403);
+    const { data: members } = await db().from("dub_room_members").select("characters").eq("room_id", room.id);
+    const list = (members ?? []) as { characters: string[] }[];
+    if (list.length === 0 || list.some((m) => m.characters.length === 0)) {
+      return jsonError("Herkesin rol seçmesi gerekiyor.", 409);
+    }
+    await db().from("dub_room_members").update({ ready: false }).eq("room_id", room.id);
+    const { error } = await db()
+      .from("dub_rooms")
+      .update({ started_at: new Date().toISOString(), merged_at: null })
+      .eq("id", room.id)
+      .is("started_at", null);
+    if (error) return jsonError("Dublaj başlatılamadı.", 500);
+    return jsonOk({ ok: true });
+  }
+
+  if (action === "merge") {
+    if (!room.started_at) return jsonError("Dublaj henüz başlamadı.", 409);
+    if (!(await isRoomHost(room, member))) return jsonError("Birleştirmeyi yalnızca oda sahibi başlatabilir.", 403);
+    const { data: members } = await db().from("dub_room_members").select("ready").eq("room_id", room.id);
+    if (!((members ?? []) as { ready: boolean }[]).every((m) => m.ready)) {
+      return jsonError("Herkes hazır olunca birleştirebilirsin.", 409);
+    }
+    await db().from("dub_rooms").update({ merged_at: new Date().toISOString() }).eq("id", room.id);
+    return jsonOk({ ok: true });
+  }
+
+  if (!room.started_at) return jsonError("Dublaj henüz başlamadı.", 409);
 
   if (action === "take") {
     const form = await request.formData().catch(() => null);
@@ -149,6 +182,7 @@ export async function POST(request: Request, { params }: Ctx) {
       if (!ownLineIds.every((id) => have.has(id))) return jsonError("Önce tüm repliklerini kaydet.", 400);
     }
     await db().from("dub_room_members").update({ ready: body.ready }).eq("id", member.id);
+    if (!body.ready && room.merged_at) await db().from("dub_rooms").update({ merged_at: null }).eq("id", room.id);
     return jsonOk({ ok: true });
   }
 

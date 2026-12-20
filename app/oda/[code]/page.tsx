@@ -2,8 +2,6 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RoomView } from "@/components/room/room-view";
-import { SAMPLE_CLIPS } from "@/lib/clips";
-import { getCatalogClips } from "@/lib/catalog-server";
 import { loadRoom } from "@/lib/rooms-server";
 
 export const metadata: Metadata = { title: "Dublaj Odası", robots: { index: false } };
@@ -35,6 +33,5 @@ async function RoomLoader({ params }: { params: Params }) {
       </div>
     );
   }
-  const clips = [...(await getCatalogClips()), ...SAMPLE_CLIPS];
-  return <RoomView code={normalized} clips={clips} />;
+  return <RoomView code={normalized} />;
 }

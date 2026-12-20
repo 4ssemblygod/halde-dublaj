@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Wand2 } from "lucide-react";
 import { addDub, useClip } from "@/lib/clip-store";
 import { mergeDub, pickAudioMime } from "@/lib/merge";
-import type { Clip } from "@/lib/types";
+import type { Clip, DubLine } from "@/lib/types";
 import { createId } from "@/lib/utils";
 import { useMicrophone } from "@/hooks/use-microphone";
 import { VideoStage } from "./video-stage";
@@ -13,6 +13,7 @@ import { LineList } from "./line-list";
 import { ControlPanel, type Phase } from "./control-panel";
 import { MergeResult } from "./merge-result";
 import { CharacterPicker } from "./character-picker";
+import { SpeakerEditor, nextSpeakerName } from "./speaker-editor";
 import { CreateRoomCard } from "@/components/room/create-room-card";
 import { WaitPanel } from "@/components/room/wait-panel";
 import type { RemoteTake, RoomState } from "@/lib/room-client";
@@ -24,7 +25,7 @@ export interface RoomBinding {
   uploadTake: (lineId: string, blob: Blob) => Promise<void>;
   setReady: (ready: boolean) => Promise<void>;
   fetchTakes: () => Promise<RemoteTake[]>;
-  onChangeCharacters: () => void;
+  requestMerge: () => Promise<void>;
 }
 
 export interface Take {
@@ -63,7 +64,13 @@ type MergeState =
   | { status: "done"; url: string; extension: string; mimeType: string }
   | { status: "error"; message: string };
 
-export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }) {
+export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: RoomBinding }) {
+  const [analyzedLines, setAnalyzedLines] = useState<DubLine[] | null>(null);
+  const clip = useMemo<Clip>(
+    () => (analyzedLines ? { ...baseClip, lines: analyzedLines } : baseClip),
+    [baseClip, analyzedLines],
+  );
+  const canAnalyze = clip.videoUrl.startsWith("https://");
   const videoRef = useRef<HTMLVideoElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -87,6 +94,11 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
 
   const characters = [...new Set(clip.lines.map((l) => l.character))];
   const [selected, setSelected] = useState<string[]>(characters);
+  const [extraSpeakers, setExtraSpeakers] = useState<string[]>([]);
+  const speakerOptions = [...new Set([...characters, ...extraSpeakers])].sort((a, b) =>
+    a.localeCompare(b, "tr", { numeric: true }),
+  );
+  const speakerCountLabel = analyzedLines ? speakerOptions.length : analysis?.speakerCount;
   const [uploads, setUploads] = useState<Record<string, "uploading" | "done" | "error">>({});
   const autoMerged = useRef(false);
   const activeCharacters = room ? room.myCharacters : selected;
@@ -168,6 +180,21 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
       prev.includes(character) ? (prev.length > 1 ? prev.filter((c) => c !== character) : prev) : [...prev, character],
     );
   };
+
+  const reassignLine = (lineId: string, character: string) => {
+    if (!analyzedLines) return;
+    const nextLines = analyzedLines.map((l) => (l.id === lineId ? { ...l, character } : l));
+    const remaining = new Set(nextLines.map((l) => l.character));
+    setAnalyzedLines(nextLines);
+    setSelected((prev) => {
+      const kept = prev.filter((c) => remaining.has(c));
+      const next = kept.includes(character) ? kept : [...kept, character];
+      return next.length > 0 ? next : [...remaining];
+    });
+    setIndex(0);
+  };
+
+  const addSpeaker = () => setExtraSpeakers((prev) => [...prev, nextSpeakerName(speakerOptions)]);
 
   const listenOriginal = () => {
     stopPlayback();
@@ -327,13 +354,31 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
     }
   });
 
+  const hostMerged = Boolean(room?.state.merged);
   useEffect(() => {
-    if (!room || !me?.ready || merge.status !== "idle" || autoMerged.current) return;
-    if (room.state.members.every((m) => m.ready)) {
-      autoMerged.current = true;
-      roomMerge();
+    if (!hostMerged) {
+      autoMerged.current = false;
+      return;
     }
-  }, [room, me?.ready, merge.status]);
+    if (!me?.ready || merge.status !== "idle" || autoMerged.current) return;
+    autoMerged.current = true;
+    roomMerge();
+  }, [hostMerged, me?.ready, merge.status]);
+
+  const hostMerge = async () => {
+    if (!room) return;
+    try {
+      if (room.state.merged) {
+        autoMerged.current = true;
+        setMerge({ status: "idle" });
+        await roomMerge();
+      } else {
+        await room.requestMerge();
+      }
+    } catch (error) {
+      setMerge({ status: "error", message: error instanceof Error ? error.message : "Birleştirme başlatılamadı." });
+    }
+  };
 
   const markReady = async (ready = true) => {
     if (!room) return;
@@ -356,11 +401,22 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: clip.videoUrl, clipId: clip.id }),
       });
-      const result = (await response.json()) as { segmentCount?: number; speakerCount?: number; error?: string };
+      const result = (await response.json()) as {
+        lines?: DubLine[];
+        segmentCount?: number;
+        speakerCount?: number;
+        error?: string;
+      };
       if (!response.ok || typeof result.segmentCount !== "number" || typeof result.speakerCount !== "number") {
         throw new Error(result.error ?? "Klip analiz edilemedi.");
       }
-      setAnalysis({ segmentCount: result.segmentCount, speakerCount: result.speakerCount });
+      const lines = result.lines ?? [];
+      if (lines.length === 0) throw new Error("Bu klipte konuşma algılanamadı.");
+      setAnalysis({ segmentCount: lines.length, speakerCount: result.speakerCount });
+      setSelected([...new Set(lines.map((l) => l.character))]);
+      setExtraSpeakers([]);
+      setIndex(0);
+      setAnalyzedLines(lines);
     } catch (error) {
       setAnalysisError(error instanceof Error ? error.message : "Klip analiz edilemedi.");
     } finally {
@@ -377,7 +433,7 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
     setPhase("idle");
     setIndex(0);
     setUploads({});
-    autoMerged.current = false;
+    autoMerged.current = true;
     room?.setReady(false).catch(() => {});
   };
 
@@ -393,9 +449,10 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
           <img src={clip.coverUrl} alt={`${clip.title} kapak görseli`} className="aspect-video w-full object-cover" />
         </div>
         <p className="leading-relaxed text-muted-foreground">
-          Bu klipte henüz zamanlanmış replik yok. Kaynak videoyu kullanarak sunucu tarafında konuşmacı analizi başlatabilirsin.
+          Bu klip dublasana.com&apos;dan geldi ve konuşmaları henüz zamanlanmamış. Aşağıdaki butonla ses sunucuda
+          çözümlenir; replikler ve konuşan kişiler otomatik çıkarılır, ardından seslendirmeye başlayabilirsin.
         </p>
-        {clip.origin === "kullanici" && clip.videoUrl.startsWith("https://") && (
+        {canAnalyze && (
           <button
             type="button"
             onClick={analyzeClip}
@@ -435,9 +492,9 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
           <div>
             <h1 className="font-heading text-2xl font-extrabold tracking-tight">{clip.title}</h1>
             <p className="text-sm text-muted-foreground">
-              {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${analysis.speakerCount} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
+              {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${speakerCountLabel} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
             </p>
-            {clip.origin === "kullanici" && clip.videoUrl.startsWith("https://") && (
+            {canAnalyze && !analyzedLines && (
               <div className="mt-2 flex flex-col items-start gap-1">
                 <button
                   type="button"
@@ -469,14 +526,6 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
             Oda <b className="font-mono tracking-widest">{room.code}</b> · Karakterlerin:{" "}
             <b>{room.myCharacters.join(", ")}</b>
           </span>
-          <button
-            type="button"
-            onClick={room.onChangeCharacters}
-            disabled={busy || Boolean(me?.ready)}
-            className="font-semibold text-primary underline underline-offset-4 disabled:opacity-40"
-          >
-            Karakter değiştir
-          </button>
         </div>
       )}
 
@@ -502,6 +551,15 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
               <CharacterPicker characters={characters} selected={selected} disabled={busy} onToggle={toggleCharacter} />
             </section>
           )}
+          {!room && analyzedLines && (
+            <SpeakerEditor
+              lines={clip.lines}
+              speakers={speakerOptions}
+              disabled={busy || Object.keys(takes).length > 0}
+              onReassign={reassignLine}
+              onAddSpeaker={addSpeaker}
+            />
+          )}
           {!room && clip.origin !== "kullanici" && <CreateRoomCard clipId={clip.id} />}
           <LineList
             lines={myLines}
@@ -515,10 +573,11 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
         {room && me?.ready ? (
           <WaitPanel
             members={room.state.members}
+            isHost={room.state.isHost}
             merging={merge.status === "merging"}
             error={merge.status === "error" ? merge.message : null}
             onEdit={() => markReady(false)}
-            onMergeNow={() => roomMerge()}
+            onMerge={hostMerge}
           />
         ) : (
         <ControlPanel

@@ -9,16 +9,18 @@ const btn =
 
 export function WaitPanel({
   members,
+  isHost,
   merging,
   error,
   onEdit,
-  onMergeNow,
+  onMerge,
 }: {
   members: RoomMember[];
+  isHost: boolean;
   merging: boolean;
   error: string | null;
   onEdit: () => void;
-  onMergeNow: () => void;
+  onMerge: () => void;
 }) {
   const waiting = members.filter((m) => !m.ready).length;
   return (
@@ -28,7 +30,9 @@ export function WaitPanel({
           {merging ? "Birleştiriliyor…" : waiting > 0 ? `${waiting} kişi bekleniyor` : "Herkes hazır"}
         </h2>
         <p className="text-sm leading-relaxed text-muted-foreground">
-          Herkes &quot;Hazırım&quot; deyince dublaj otomatik birleşir.
+          {isHost
+            ? "Herkes hazır olunca dublajları sen birleştirirsin; sesler herkesin ekranında birleşir."
+            : "Herkes hazır olunca oda sahibi dublajları birleştirecek."}
         </p>
         <ul className="flex flex-col gap-2">
           {members.map((m) => (
@@ -61,15 +65,17 @@ export function WaitPanel({
         )}
       </section>
       <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={onMergeNow}
-          disabled={merging}
-          className={cn(btn, "bg-primary text-primary-foreground hover:opacity-90")}
-        >
-          <Wand2 className="size-4" aria-hidden="true" />
-          Beklemeden birleştir
-        </button>
+        {isHost && (
+          <button
+            type="button"
+            onClick={onMerge}
+            disabled={merging || waiting > 0}
+            className={cn(btn, "bg-primary text-primary-foreground hover:opacity-90")}
+          >
+            <Wand2 className="size-4" aria-hidden="true" />
+            {waiting > 0 ? "Herkesin hazır olması bekleniyor" : "Dublajları Birleştir"}
+          </button>
+        )}
         <button
           type="button"
           onClick={onEdit}
