@@ -1,8 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
-import { getCatalogClips } from "@/lib/catalog-server";
-import { getSampleClip } from "@/lib/clips";
+import { getClipById } from "@/lib/catalog-server";
 import type { Clip } from "@/lib/types";
 
 export interface RoomRow {
@@ -14,6 +13,8 @@ export interface RoomRow {
   failed_attempts: number;
   locked_until: string | null;
   max_members: number;
+  started_at: string | null;
+  merged_at: string | null;
   expires_at: string;
 }
 
@@ -50,9 +51,7 @@ export function jsonOk(body: unknown) {
 }
 
 export async function getRoomClip(clipId: string): Promise<Clip | null> {
-  const sample = getSampleClip(clipId);
-  if (sample) return sample;
-  return (await getCatalogClips()).find((clip) => clip.id === clipId) ?? null;
+  return getClipById(clipId);
 }
 
 export function clipCharacters(clip: Clip) {
@@ -169,6 +168,8 @@ export async function buildRoomState(room: RoomRow, member: MemberRow | null) {
     hasPassword: Boolean(room.password_hash),
     maxMembers: room.max_members,
     memberCount: members.length,
+    started: Boolean(room.started_at),
+    merged: Boolean(room.merged_at),
     me: member?.id ?? null,
     isHost: Boolean(member && members[0]?.id === member.id),
     members: member

@@ -25,7 +25,7 @@ export interface RoomBinding {
   uploadTake: (lineId: string, blob: Blob) => Promise<void>;
   setReady: (ready: boolean) => Promise<void>;
   fetchTakes: () => Promise<RemoteTake[]>;
-  onChangeCharacters: () => void;
+  requestMerge: () => Promise<void>;
 }
 
 export interface Take {
@@ -63,25 +63,6 @@ type MergeState =
   | { status: "merging"; progress: number }
   | { status: "done"; url: string; extension: string; mimeType: string }
   | { status: "error"; message: string };
-
-interface DiarizedSegment {
-  start: number;
-  end: number;
-  speaker: number | null;
-  text: string;
-}
-
-function segmentsToLines(segments: DiarizedSegment[], duration: number): DubLine[] {
-  return segments
-    .filter((s) => s.text.trim() && s.end - s.start >= 0.3)
-    .map((s, i) => ({
-      id: `seg-${i}`,
-      start: s.start,
-      end: Math.min(s.end, duration || s.end),
-      character: s.speaker === null ? "Kişi 1" : `Kişi ${s.speaker + 1}`,
-      text: s.text.trim(),
-    }));
-}
 
 export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: RoomBinding }) {
   const [analyzedLines, setAnalyzedLines] = useState<DubLine[] | null>(null);
@@ -373,13 +354,31 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
     }
   });
 
+  const hostMerged = Boolean(room?.state.merged);
   useEffect(() => {
-    if (!room || !me?.ready || merge.status !== "idle" || autoMerged.current) return;
-    if (room.state.members.every((m) => m.ready)) {
-      autoMerged.current = true;
-      roomMerge();
+    if (!hostMerged) {
+      autoMerged.current = false;
+      return;
     }
-  }, [room, me?.ready, merge.status]);
+    if (!me?.ready || merge.status !== "idle" || autoMerged.current) return;
+    autoMerged.current = true;
+    roomMerge();
+  }, [hostMerged, me?.ready, merge.status]);
+
+  const hostMerge = async () => {
+    if (!room) return;
+    try {
+      if (room.state.merged) {
+        autoMerged.current = true;
+        setMerge({ status: "idle" });
+        await roomMerge();
+      } else {
+        await room.requestMerge();
+      }
+    } catch (error) {
+      setMerge({ status: "error", message: error instanceof Error ? error.message : "Birleştirme başlatılamadı." });
+    }
+  };
 
   const markReady = async (ready = true) => {
     if (!room) return;
@@ -403,7 +402,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         body: JSON.stringify({ url: clip.videoUrl, clipId: clip.id }),
       });
       const result = (await response.json()) as {
-        segments?: DiarizedSegment[];
+        lines?: DubLine[];
         segmentCount?: number;
         speakerCount?: number;
         error?: string;
@@ -411,7 +410,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
       if (!response.ok || typeof result.segmentCount !== "number" || typeof result.speakerCount !== "number") {
         throw new Error(result.error ?? "Klip analiz edilemedi.");
       }
-      const lines = segmentsToLines(result.segments ?? [], clip.duration);
+      const lines = result.lines ?? [];
       if (lines.length === 0) throw new Error("Bu klipte konuşma algılanamadı.");
       setAnalysis({ segmentCount: lines.length, speakerCount: result.speakerCount });
       setSelected([...new Set(lines.map((l) => l.character))]);
@@ -434,7 +433,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
     setPhase("idle");
     setIndex(0);
     setUploads({});
-    autoMerged.current = false;
+    autoMerged.current = true;
     room?.setReady(false).catch(() => {});
   };
 
@@ -527,14 +526,6 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
             Oda <b className="font-mono tracking-widest">{room.code}</b> · Karakterlerin:{" "}
             <b>{room.myCharacters.join(", ")}</b>
           </span>
-          <button
-            type="button"
-            onClick={room.onChangeCharacters}
-            disabled={busy || Boolean(me?.ready)}
-            className="font-semibold text-primary underline underline-offset-4 disabled:opacity-40"
-          >
-            Karakter değiştir
-          </button>
         </div>
       )}
 
@@ -582,10 +573,11 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         {room && me?.ready ? (
           <WaitPanel
             members={room.state.members}
+            isHost={room.state.isHost}
             merging={merge.status === "merging"}
             error={merge.status === "error" ? merge.message : null}
             onEdit={() => markReady(false)}
-            onMergeNow={() => roomMerge()}
+            onMerge={hostMerge}
           />
         ) : (
         <ControlPanel

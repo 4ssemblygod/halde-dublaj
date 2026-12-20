@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Menu, Mic, X } from "lucide-react";
+import { ProfileChip } from "@/components/profile/profile-chip";
 
 const NAV = [
   { href: "/#klipler", label: "Klipler" },
@@ -39,6 +40,8 @@ export function SiteHeader() {
           </ul>
         </nav>
 
+        <div className="flex items-center gap-2">
+        <ProfileChip />
         <button
           type="button"
           className="flex size-10 items-center justify-center rounded-md text-foreground hover:bg-card md:hidden"
@@ -49,6 +52,7 @@ export function SiteHeader() {
           {open ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
           <span className="sr-only">Menüyü {open ? "kapat" : "aç"}</span>
         </button>
+        </div>
       </div>
 
       {open && (

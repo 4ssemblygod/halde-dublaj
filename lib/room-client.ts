@@ -17,6 +17,8 @@ export interface RoomState {
   hasPassword: boolean;
   maxMembers: number;
   memberCount: number;
+  started: boolean;
+  merged: boolean;
   me: string | null;
   members: RoomMember[];
   takeLineIds: string[];

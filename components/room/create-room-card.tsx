@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Users } from "lucide-react";
 import { roomRequest, saveToken } from "@/lib/room-client";
+import { useProfile } from "@/lib/profile";
+import { Avatar } from "@/components/profile/profile-gate";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
@@ -11,7 +13,7 @@ const inputClass =
 export function CreateRoomCard({ clipId }: { clipId?: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
+  const profile = useProfile();
   const [maxMembers, setMaxMembers] = useState(4);
   const [password, setPassword] = useState("");
   const [joinCode, setJoinCode] = useState("");
@@ -20,11 +22,12 @@ export function CreateRoomCard({ clipId }: { clipId?: string }) {
 
   const create = async (event: FormEvent) => {
     event.preventDefault();
+    if (!profile) return;
     setBusy(true);
     setError(null);
     try {
       const { code, token } = await roomRequest<{ code: string; token: string }>("", null, {
-        json: { clipId, maxMembers, name, password: password || undefined },
+        json: { clipId, maxMembers, name: profile.name, password: password || undefined },
       });
       saveToken(code, token);
       router.push(`/oda/${code}`);
@@ -64,10 +67,15 @@ export function CreateRoomCard({ clipId }: { clipId?: string }) {
 
       {open && (
         <form onSubmit={create} className="grid gap-3 sm:grid-cols-2">
-          <label className="flex flex-col gap-1.5 text-sm font-semibold">
-            İsmin
-            <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} maxLength={24} required />
-          </label>
+          {profile && (
+            <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-sm">
+              <Avatar name={profile.name} color={profile.color} className="size-8 text-xs" />
+              <span>
+                <span className="block text-xs text-muted-foreground">Oda sahibi</span>
+                <span className="font-semibold">{profile.name}</span>
+              </span>
+            </div>
+          )}
           <label className="flex flex-col gap-1.5 text-sm font-semibold">
             Şifre (isteğe bağlı)
             <input type="password" className={inputClass} value={password} onChange={(e) => setPassword(e.target.value)} minLength={4} maxLength={64} placeholder="Boş bırakırsan herkes katılabilir" />
@@ -99,7 +107,7 @@ export function CreateRoomCard({ clipId }: { clipId?: string }) {
           )}
           <button
             type="submit"
-            disabled={busy || !name.trim()}
+            disabled={busy || !profile}
             className="h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-40 sm:col-span-2"
           >
             {busy ? "Oda açılıyor…" : "Odayı Oluştur"}

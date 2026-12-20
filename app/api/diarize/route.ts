@@ -1,5 +1,6 @@
-import { catalogRequest, isAllowedMediaUrl } from "@/lib/catalog-server";
+import { getClipById, isAllowedMediaUrl, saveAnalysis } from "@/lib/catalog-server";
 import { getDublasanaClips } from "@/lib/dublasana-clips";
+import { segmentsToLines } from "@/lib/segments";
 
 export const maxDuration = 60;
 
@@ -107,6 +108,19 @@ export async function POST(request: Request) {
     return Response.json({ error: "Klip kimliği geçersiz." }, { status: 400 });
   }
 
+  const known = typeof body.clipId === "string" ? await getClipById(body.clipId) : null;
+  if (known && known.videoUrl !== body.url) {
+    return Response.json({ error: "Klip ile medya adresi eşleşmiyor." }, { status: 400 });
+  }
+  if (known && known.lines.length > 0 && known.segmentCount != null) {
+    return Response.json({
+      lines: known.lines,
+      segmentCount: known.lines.length,
+      speakerCount: new Set(known.lines.map((l) => l.character)).size,
+      cached: true,
+    });
+  }
+
   const endpoint = new URL("https://api.deepgram.com/v1/listen");
   endpoint.searchParams.set("model", "nova-3");
   endpoint.searchParams.set("language", "tr");
@@ -142,21 +156,15 @@ export async function POST(request: Request) {
     }));
   }
 
-  const segmentCount = segments.length;
-  const speakerCount = new Set(segments.map((segment) => segment.speaker).filter((speaker) => speaker !== null)).size;
-  if (typeof body.clipId === "string") {
+  const lines = segmentsToLines(segments, known?.duration ?? 0);
+  const speakerCount = new Set(lines.map((line) => line.character)).size;
+  if (known && lines.length > 0) {
     try {
-      const saved = await catalogRequest(`catalog_clips?id=eq.${encodeURIComponent(body.clipId)}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ segment_count: segmentCount, speaker_count: speakerCount, analyzed_at: new Date().toISOString() }),
-      });
-      // dublasana clips are not stored in the catalog, so a missing row is expected and not an error.
-      if (!saved.ok) console.error("[diarize] catalog update failed", saved.status);
+      await saveAnalysis(known.id, lines, speakerCount);
     } catch {
       console.error("[diarize] catalog unreachable; returning analysis without saving");
     }
   }
 
-  return Response.json({ segments, segmentCount, speakerCount });
+  return Response.json({ lines, segmentCount: lines.length, speakerCount, cached: false });
 }
