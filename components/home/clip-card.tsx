@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Clock, ExternalLink, MessageSquareQuote, Mic } from "lucide-react";
+import { Clock, Download, ExternalLink, MessageSquareQuote, Mic } from "lucide-react";
 import type { Clip, Difficulty } from "@/lib/types";
 import { cn, formatTime } from "@/lib/utils";
 import { ClipThumb } from "@/components/media/clip-thumb";
@@ -82,14 +82,24 @@ export function ClipCard({ clip }: { clip: Clip }) {
               {clip.difficulty}
             </span>
           </div>
-          <Link
-            href={`/studyo/${clip.id}`}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-          >
-            <Mic className="size-4" aria-hidden="true" />
-            Dublajla
-            <span className="sr-only">: {clip.title}</span>
-          </Link>
+          <div className="flex items-center gap-2">
+            <a
+              href={`/api/clips/${clip.id}/download`}
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-background text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              title="Videoyu indir"
+              aria-label={`${clip.title} videosunu indir`}
+            >
+              <Download className="size-4" aria-hidden="true" />
+            </a>
+            <Link
+              href={`/studyo/${clip.id}`}
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              <Mic className="size-4" aria-hidden="true" />
+              Dublajla
+              <span className="sr-only">: {clip.title}</span>
+            </Link>
+          </div>
         </div>
       </div>
     </article>
