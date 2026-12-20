@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Wand2 } from "lucide-react";
 import { addDub, useClip } from "@/lib/clip-store";
 import { mergeDub, pickAudioMime } from "@/lib/merge";
-import type { Clip } from "@/lib/types";
+import type { Clip, DubLine } from "@/lib/types";
 import { createId } from "@/lib/utils";
 import { useMicrophone } from "@/hooks/use-microphone";
 import { VideoStage } from "./video-stage";
@@ -63,7 +63,32 @@ type MergeState =
   | { status: "done"; url: string; extension: string; mimeType: string }
   | { status: "error"; message: string };
 
-export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }) {
+interface DiarizedSegment {
+  start: number;
+  end: number;
+  speaker: number | null;
+  text: string;
+}
+
+function segmentsToLines(segments: DiarizedSegment[], duration: number): DubLine[] {
+  return segments
+    .filter((s) => s.text.trim() && s.end - s.start >= 0.3)
+    .map((s, i) => ({
+      id: `seg-${i}`,
+      start: s.start,
+      end: Math.min(s.end, duration || s.end),
+      character: s.speaker === null ? "Kişi 1" : `Kişi ${s.speaker + 1}`,
+      text: s.text.trim(),
+    }));
+}
+
+export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: RoomBinding }) {
+  const [analyzedLines, setAnalyzedLines] = useState<DubLine[] | null>(null);
+  const clip = useMemo<Clip>(
+    () => (analyzedLines ? { ...baseClip, lines: analyzedLines } : baseClip),
+    [baseClip, analyzedLines],
+  );
+  const canAnalyze = clip.videoUrl.startsWith("https://");
   const videoRef = useRef<HTMLVideoElement>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -356,11 +381,21 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: clip.videoUrl, clipId: clip.id }),
       });
-      const result = (await response.json()) as { segmentCount?: number; speakerCount?: number; error?: string };
+      const result = (await response.json()) as {
+        segments?: DiarizedSegment[];
+        segmentCount?: number;
+        speakerCount?: number;
+        error?: string;
+      };
       if (!response.ok || typeof result.segmentCount !== "number" || typeof result.speakerCount !== "number") {
         throw new Error(result.error ?? "Klip analiz edilemedi.");
       }
-      setAnalysis({ segmentCount: result.segmentCount, speakerCount: result.speakerCount });
+      const lines = segmentsToLines(result.segments ?? [], clip.duration);
+      if (lines.length === 0) throw new Error("Bu klipte konuşma algılanamadı.");
+      setAnalysis({ segmentCount: lines.length, speakerCount: result.speakerCount });
+      setSelected([...new Set(lines.map((l) => l.character))]);
+      setIndex(0);
+      setAnalyzedLines(lines);
     } catch (error) {
       setAnalysisError(error instanceof Error ? error.message : "Klip analiz edilemedi.");
     } finally {
@@ -393,9 +428,10 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
           <img src={clip.coverUrl} alt={`${clip.title} kapak görseli`} className="aspect-video w-full object-cover" />
         </div>
         <p className="leading-relaxed text-muted-foreground">
-          Bu klipte henüz zamanlanmış replik yok. Kaynak videoyu kullanarak sunucu tarafında konuşmacı analizi başlatabilirsin.
+          Bu klip dublasana.com&apos;dan geldi ve konuşmaları henüz zamanlanmamış. Aşağıdaki butonla ses sunucuda
+          çözümlenir; replikler ve konuşan kişiler otomatik çıkarılır, ardından seslendirmeye başlayabilirsin.
         </p>
-        {clip.origin === "kullanici" && clip.videoUrl.startsWith("https://") && (
+        {canAnalyze && (
           <button
             type="button"
             onClick={analyzeClip}
@@ -437,7 +473,7 @@ export function StudioSession({ clip, room }: { clip: Clip; room?: RoomBinding }
             <p className="text-sm text-muted-foreground">
               {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${analysis.speakerCount} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
             </p>
-            {clip.origin === "kullanici" && clip.videoUrl.startsWith("https://") && (
+            {canAnalyze && !analyzedLines && (
               <div className="mt-2 flex flex-col items-start gap-1">
                 <button
                   type="button"

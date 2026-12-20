@@ -95,11 +95,10 @@ export async function POST(request: Request) {
         headers: { Prefer: "return=representation" },
         body: JSON.stringify({ segment_count: segmentCount, speaker_count: speakerCount, analyzed_at: new Date().toISOString() }),
       });
-      if (!saved.ok) return Response.json({ error: "Analiz tamamlandı ancak katalog kaydı güncellenemedi." }, { status: 502 });
-      const updatedRows = (await saved.json()) as unknown[];
-      if (updatedRows.length === 0) return Response.json({ error: "Katalog klibi bulunamadı." }, { status: 404 });
+      // dublasana clips are not stored in the catalog, so a missing row is expected and not an error.
+      if (!saved.ok) console.error("[diarize] catalog update failed", saved.status);
     } catch {
-      return Response.json({ error: "Analiz tamamlandı ancak katalog veritabanına ulaşılamadı." }, { status: 503 });
+      console.error("[diarize] catalog unreachable; returning analysis without saving");
     }
   }
 
