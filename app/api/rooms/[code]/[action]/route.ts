@@ -65,7 +65,7 @@ export async function POST(request: Request, { params }: Ctx) {
     });
     if (error) {
       return error.message.includes("room_full")
-        ? jsonError("Oda dolu. En fazla 8 kişi aynı odada olabilir.", 409)
+        ? jsonError(`Oda dolu. En fazla ${room.max_members} kişi katılabilir.`, 409)
         : jsonError("Odaya katılınamadı.", 500);
     }
     return jsonOk({ token });

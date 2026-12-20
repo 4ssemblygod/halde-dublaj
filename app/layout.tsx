@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { ProfileGate } from "@/components/profile/profile-gate";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main className="flex flex-1 flex-col">{children}</main>
         <SiteFooter />
         <ProfileGate />
+        <Analytics />
       </body>
     </html>
   );

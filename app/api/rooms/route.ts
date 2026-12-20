@@ -19,6 +19,10 @@ export async function POST(request: Request) {
   if (!name) return jsonError("1–24 karakterlik bir isim yaz.", 400);
   const password = cleanPassword(body.password);
   if (!password.ok) return jsonError("Şifre 4–64 karakter olmalı.", 400);
+  const maxMembers = Number(body.maxMembers ?? 4);
+  if (!Number.isInteger(maxMembers) || maxMembers < 1 || maxMembers > 8) {
+    return jsonError("Kişi sayısı 1 ile 8 arasında olmalı.", 400);
+  }
   let clipId: string | null = null;
   if (body.clipId !== undefined && body.clipId !== null) {
     if (typeof body.clipId !== "string" || body.clipId.length > 120) return jsonError("Geçersiz klip.", 400);
@@ -36,7 +40,7 @@ export async function POST(request: Request) {
       .insert({
         code,
         clip_id: clipId,
-        max_members: 8,
+        max_members: maxMembers,
         password_hash: secret?.hash ?? null,
         password_salt: secret?.salt ?? null,
       })
