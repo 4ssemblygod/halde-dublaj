@@ -394,7 +394,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
 
   const finish = room ? () => markReady(true) : () => runMerge();
 
-  const analyzeClip = async () => {
+  const analyzeClip = async ({ silent = false }: { silent?: boolean } = {}) => {
     setAnalyzing(true);
     setAnalysisError(null);
     try {
@@ -420,11 +420,23 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
       setIndex(0);
       setAnalyzedLines(lines);
     } catch (error) {
-      setAnalysisError(error instanceof Error ? error.message : "Klip analiz edilemedi.");
+      if (!silent) setAnalysisError(error instanceof Error ? error.message : "Klip analiz edilemedi.");
     } finally {
       setAnalyzing(false);
     }
   };
+
+  const captionsChecked = useRef(false);
+  const captionsOutdated = canAnalyze && !baseClip.analyzed && baseClip.lines.length > 0 && !room;
+  const refreshCaptions = useEffectEvent(() => {
+    void analyzeClip({ silent: true });
+  });
+
+  useEffect(() => {
+    if (captionsChecked.current || !captionsOutdated) return;
+    captionsChecked.current = true;
+    refreshCaptions();
+  }, [captionsOutdated]);
 
   const restart = () => {
     setTakes((prev) => {
@@ -463,7 +475,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         {canAnalyze && (
           <button
             type="button"
-            onClick={analyzeClip}
+            onClick={() => analyzeClip()}
             disabled={analyzing}
             className="inline-flex h-11 items-center justify-center self-start rounded-lg bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-50"
           >
@@ -502,11 +514,16 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
             <p className="text-sm text-muted-foreground">
               {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${speakerCountLabel} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
             </p>
+            {analyzing && clip.lines.length > 0 && (
+              <p role="status" className="text-xs text-muted-foreground">
+                Replik metinleri yenileniyor…
+              </p>
+            )}
             {canAnalyze && !analyzedLines && clip.lines.length === 0 && (
               <div className="mt-2 flex flex-col items-start gap-1">
                 <button
                   type="button"
-                  onClick={analyzeClip}
+                  onClick={() => analyzeClip()}
                   disabled={analyzing}
                   className="text-sm font-semibold text-primary underline underline-offset-4 disabled:opacity-50"
                 >

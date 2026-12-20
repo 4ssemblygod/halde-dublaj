@@ -71,12 +71,13 @@ function toClip(row: CatalogRow): Clip {
     credit: row.credit ?? undefined,
     segmentCount: row.segment_count,
     speakerCount: row.speaker_count,
+    analyzed: row.analyzed_at != null || row.segment_count != null,
   };
 }
 
 export async function getCatalogClips(): Promise<Clip[]> {
   try {
-    const response = await catalogRequest("catalog_clips?select=id,title,category,description,video_url,background_url,cover_url,duration,difficulty,lines,origin,credit,segment_count,speaker_count&order=created_at.desc");
+    const response = await catalogRequest("catalog_clips?select=id,title,category,description,video_url,background_url,cover_url,duration,difficulty,lines,origin,credit,segment_count,speaker_count,analyzed_at&order=created_at.desc");
     if (!response.ok) return [];
     const rows = (await response.json()) as CatalogRow[];
     return Array.isArray(rows) ? rows.map(toClip) : [];
@@ -98,7 +99,7 @@ export async function getClipById(id: string): Promise<Clip | null> {
   if (sample) return sample;
   try {
     const response = await catalogRequest(
-      `catalog_clips?id=eq.${encodeURIComponent(id)}&select=id,title,category,description,video_url,background_url,cover_url,duration,difficulty,lines,origin,credit,segment_count,speaker_count`,
+      `catalog_clips?id=eq.${encodeURIComponent(id)}&select=id,title,category,description,video_url,background_url,cover_url,duration,difficulty,lines,origin,credit,segment_count,speaker_count,analyzed_at`,
     );
     if (response.ok) {
       const rows = (await response.json()) as CatalogRow[];
