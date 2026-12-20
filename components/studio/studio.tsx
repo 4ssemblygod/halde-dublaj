@@ -317,6 +317,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         videoUrl: clip.videoUrl,
         backgroundUrl: clip.backgroundUrl,
         audioContext,
+        watermark: "Halde Dublaj",
         lines: clip.lines,
         takes: all.map((t) => {
           const line = lineById.get(t.lineId);

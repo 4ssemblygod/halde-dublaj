@@ -15,6 +15,8 @@ export interface MergeOptions {
   takes: DubTake[];
   /** Dialogue timing of the clip, used to mute the original voice when there is no separated background stem. */
   lines?: Array<{ start: number; end: number }>;
+  /** Text burned into the bottom-right corner of the output video. */
+  watermark?: string;
   onProgress?: (ratio: number) => void;
   audioContext?: AudioContext;
 }
@@ -113,6 +115,22 @@ function hasStereoContent(buffer: AudioBuffer) {
   return total > 0 && side / total > 0.02;
 }
 
+function drawWatermark(
+  g: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D,
+  width: number,
+  height: number,
+  watermark: string,
+) {
+  const fontSize = Math.round(height * 0.045);
+  g.font = `700 ${fontSize}px sans-serif`;
+  g.textAlign = "right";
+  g.textBaseline = "bottom";
+  g.fillStyle = "rgba(0,0,0,0.45)";
+  g.fillText(watermark, width - fontSize * 0.6 + 2, height - fontSize * 0.5 + 2);
+  g.fillStyle = "rgba(255,255,255,0.9)";
+  g.fillText(watermark, width - fontSize * 0.6, height - fontSize * 0.5);
+}
+
 function once(target: EventTarget, event: string) {
   return new Promise<void>((resolve, reject) => {
     const ok = () => {
@@ -155,7 +173,7 @@ async function decodeBuffer(ctx: AudioContext, blob: Blob) {
  */
 async function remuxDub(
   videoBlob: Blob,
-  { backgroundUrl, takes, lines, onProgress }: Omit<MergeOptions, "videoUrl" | "audioContext">,
+  { backgroundUrl, takes, lines, watermark, onProgress }: Omit<MergeOptions, "videoUrl" | "audioContext">,
   ctx: AudioContext,
 ): Promise<MergeOutput> {
   const mb = await import("mediabunny");
@@ -270,16 +288,50 @@ async function remuxDub(
       : null;
   if (!audioCodec) throw new Error("Bu tarayıcı ses kodlamayı desteklemiyor.");
 
-  const output = new mb.Output({ format: new mb.Mp4OutputFormat(), target: new mb.BufferTarget() });
-  const conversion = await mb.Conversion.init({
-    input,
-    output,
-    composable: true,
-    video: {},
-    audio: { discard: true },
-  });
-  const videoDiscarded = conversion.discardedTracks.some((d) => d.track.type === "video" && d.reason !== "discarded_by_user");
-  if (!conversion.isValid || videoDiscarded) throw new Error("Video akışı kopyalanamadı.");
+  const format = new mb.Mp4OutputFormat();
+  const output = new mb.Output({ format, target: new mb.BufferTarget() });
+
+  // Burning the watermark requires re-encoding the picture; without one the source packets are copied untouched.
+  let canvas: HTMLCanvasElement | null = null;
+  let canvasContext: CanvasRenderingContext2D | null = null;
+  let canvasSink: InstanceType<typeof mb.CanvasSink> | null = null;
+  let videoSource: InstanceType<typeof mb.CanvasSource> | null = null;
+  let conversion: Awaited<ReturnType<typeof mb.Conversion.init>> | null = null;
+
+  if (watermark) {
+    const width = sourceVideo.displayWidth;
+    const height = sourceVideo.displayHeight;
+    let videoCodec: import("mediabunny").VideoCodec | null = null;
+    for (const codec of format.getSupportedVideoCodecs()) {
+      if (await mb.canEncodeVideo(codec, { width, height })) {
+        videoCodec = codec;
+        break;
+      }
+    }
+    if (!videoCodec) throw new Error("Bu tarayıcı videoyu yeniden kodlayamıyor.");
+    canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvasContext = canvas.getContext("2d");
+    if (!canvasContext) throw new Error("Canvas başlatılamadı.");
+    videoSource = new mb.CanvasSource(canvas, {
+      codec: videoCodec,
+      quality: new mb.Quality("high"),
+      keyFrameInterval: 2,
+    });
+    canvasSink = new mb.CanvasSink(sourceVideo);
+    output.addVideoTrack(videoSource);
+  } else {
+    conversion = await mb.Conversion.init({
+      input,
+      output,
+      composable: true,
+      video: {},
+      audio: { discard: true },
+    });
+    const videoDiscarded = conversion.discardedTracks.some((d) => d.track.type === "video" && d.reason !== "discarded_by_user");
+    if (!conversion.isValid || videoDiscarded) throw new Error("Video akışı kopyalanamadı.");
+  }
 
   const audioSource = new mb.AudioBufferSource({
     codec: audioCodec,
@@ -287,16 +339,40 @@ async function remuxDub(
   });
   output.addAudioTrack(audioSource);
   await output.start();
-  conversion.onProgress = (progress) => onProgress?.(0.35 + progress * 0.65);
+
+  const tasks: Array<Promise<unknown>> = [
+    (async () => {
+      await audioSource.add(mixed);
+      audioSource.close();
+    })(),
+  ];
+  if (videoSource && canvasSink && canvas && canvasContext && watermark) {
+    const targetCanvas = canvas;
+    const g = canvasContext;
+    const source = videoSource;
+    const sink = canvasSink;
+    const mark = watermark;
+    tasks.push(
+      (async () => {
+        let firstTimestamp: number | null = null;
+        for await (const frame of sink.canvases()) {
+          if (firstTimestamp === null) firstTimestamp = frame.timestamp;
+          const timestamp = Math.max(0, frame.timestamp - firstTimestamp);
+          g.drawImage(frame.canvas, 0, 0, targetCanvas.width, targetCanvas.height);
+          drawWatermark(g, targetCanvas.width, targetCanvas.height, mark);
+          await source.add(timestamp, frame.duration);
+          onProgress?.(0.35 + Math.min(1, timestamp / duration) * 0.65);
+        }
+        source.close();
+      })(),
+    );
+  } else if (conversion) {
+    conversion.onProgress = (progress) => onProgress?.(0.35 + progress * 0.65);
+    tasks.push(conversion.execute());
+  }
 
   try {
-    await Promise.all([
-      conversion.execute(),
-      (async () => {
-        await audioSource.add(mixed);
-        audioSource.close();
-      })(),
-    ]);
+    await Promise.all(tasks);
     await output.finalize();
   } catch (error) {
     await output.cancel().catch(() => {});
@@ -315,7 +391,7 @@ async function remuxDub(
  */
 async function recordDub(
   videoBlob: Blob,
-  { backgroundUrl, takes, lines, onProgress }: Omit<MergeOptions, "videoUrl" | "audioContext">,
+  { backgroundUrl, takes, lines, watermark, onProgress }: Omit<MergeOptions, "videoUrl" | "audioContext">,
   ctx: AudioContext,
 ): Promise<MergeOutput> {
   const mimeType = pickVideoMime();
@@ -377,6 +453,7 @@ async function recordDub(
 
     const drawFrame = () => {
       g.drawImage(video, 0, 0, canvas.width, canvas.height);
+      if (watermark) drawWatermark(g, canvas.width, canvas.height, watermark);
     };
     drawFrame();
 
