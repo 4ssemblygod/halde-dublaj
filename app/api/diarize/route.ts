@@ -1,4 +1,5 @@
 import { catalogRequest, isAllowedMediaUrl } from "@/lib/catalog-server";
+import { getDublasanaClips } from "@/lib/dublasana-clips";
 
 export const maxDuration = 60;
 
@@ -44,10 +45,6 @@ export async function POST(request: Request) {
     return Response.json({ error: "Diarizasyon şu anda yapılandırılmadı: DEEPGRAM_API_KEY eksik." }, { status: 503 });
   }
 
-  if (!isSameOriginRequest(request)) {
-    return Response.json({ error: "Bu istek kaynağına izin verilmiyor." }, { status: 403 });
-  }
-
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 10_000) return Response.json({ error: "İstek boyutu sınırı aşıldı." }, { status: 413 });
 
@@ -61,6 +58,11 @@ export async function POST(request: Request) {
   }
   if (!isAllowedMediaUrl(body.url)) {
     return Response.json({ error: "Medya URL'si HTTPS ve izin verilen alan adlarından biri olmalı." }, { status: 400 });
+  }
+  // Known catalog clips are always analyzable; any other URL must come from this app's own origin.
+  const isCatalogClip = getDublasanaClips().some((clip) => clip.videoUrl === body.url);
+  if (!isCatalogClip && !isSameOriginRequest(request)) {
+    return Response.json({ error: "Bu istek kaynağına izin verilmiyor." }, { status: 403 });
   }
   if (body.clipId !== undefined && (typeof body.clipId !== "string" || !/^[a-zA-Z0-9_-]{1,120}$/.test(body.clipId))) {
     return Response.json({ error: "Klip kimliği geçersiz." }, { status: 400 });
