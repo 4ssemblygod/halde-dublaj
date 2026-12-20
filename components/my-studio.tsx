@@ -30,7 +30,13 @@ export function MyStudio() {
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {dubs.map((dub) => (
               <li key={dub.id} className="flex flex-col overflow-hidden rounded-xl border border-border bg-card">
-                <video src={dub.url} controls playsInline poster={dub.coverUrl} className="aspect-video w-full bg-background">
+                <video
+                  src={dub.url}
+                  controls
+                  playsInline
+                  poster={dub.coverUrl.startsWith("/") ? dub.coverUrl : undefined}
+                  className="aspect-video w-full bg-background"
+                >
                   <track kind="captions" />
                 </video>
                 <div className="flex items-center justify-between gap-3 p-4">

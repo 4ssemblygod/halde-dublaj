@@ -60,11 +60,10 @@ export function VideoStage({
         <video
           ref={videoRef}
           src={clip.videoUrl}
-          poster={clip.coverUrl}
+          poster={clip.coverUrl.startsWith("/") ? clip.coverUrl : undefined}
           onError={() => setMediaError(true)}
           playsInline
           preload="auto"
-          crossOrigin="anonymous"
           className="size-full object-contain"
           onLoadedMetadata={(e) => {
             e.currentTarget.currentTime = line.start;
@@ -72,8 +71,10 @@ export function VideoStage({
         />
         {mediaError && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-background p-4 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={clip.coverUrl} alt={`${clip.title} kapak görseli`} className="absolute inset-0 size-full object-contain opacity-50" />
+            {clip.coverUrl.startsWith("/") && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={clip.coverUrl} alt={`${clip.title} kapak görseli`} className="absolute inset-0 size-full object-contain opacity-50" />
+            )}
             <p role="alert" className="z-10 rounded-md bg-background/90 px-4 py-2 text-sm font-semibold">
               Video oynatılamadı. <a href={clip.videoUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">Kaynağı aç</a>
             </p>

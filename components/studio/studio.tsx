@@ -445,8 +445,14 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
           {analysis ? `${analysis.segmentCount} replik · ${analysis.speakerCount} kişi` : "Analiz bekleniyor"}
         </p>
         <div className="overflow-hidden rounded-xl border border-border bg-card">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={clip.coverUrl} alt={`${clip.title} kapak görseli`} className="aspect-video w-full object-cover" />
+          <video
+            src={clip.videoUrl}
+            poster={clip.coverUrl.startsWith("/") ? clip.coverUrl : undefined}
+            controls
+            playsInline
+            preload="metadata"
+            className="aspect-video w-full bg-background object-contain"
+          />
         </div>
         <p className="leading-relaxed text-muted-foreground">
           Bu klip dublasana.com&apos;dan geldi ve konuşmaları henüz zamanlanmamış. Aşağıdaki butonla ses sunucuda

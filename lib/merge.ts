@@ -1,5 +1,7 @@
 "use client";
 
+import { fetchRemoteVideoBlob, isRemoteMediaUrl } from "./media";
+
 export interface DubTake {
   blob: Blob;
   offset: number;
@@ -125,8 +127,13 @@ export async function mergeDub({
   const ctx = audioContext ?? new AudioContext();
   await ctx.resume();
 
+  // Remote clips are served without CORS headers, so copy them through the
+  // same-origin proxy to get a canvas- and WebAudio-safe source.
+  const remoteObjectUrl = isRemoteMediaUrl(videoUrl)
+    ? URL.createObjectURL(await fetchRemoteVideoBlob(videoUrl))
+    : null;
   const video = document.createElement("video");
-  video.src = videoUrl;
+  video.src = remoteObjectUrl ?? videoUrl;
   video.crossOrigin = "anonymous";
   video.playsInline = true;
   video.preload = "auto";
@@ -259,6 +266,7 @@ export async function mergeDub({
   });
   stream.getTracks().forEach((t) => t.stop());
   source.disconnect();
+  if (remoteObjectUrl) URL.revokeObjectURL(remoteObjectUrl);
   if (!audioContext) await ctx.close();
 
   const baseType = mimeType.split(";")[0];
