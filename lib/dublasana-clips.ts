@@ -33,19 +33,21 @@ function pickDifficulty(duration: number, lineCount: number): Difficulty {
 function toClip(record: RawRecord): Clip | null {
   if (!/^[a-f0-9]{16,40}$/i.test(record.id)) return null;
   if (!Array.isArray(record.lines) || record.lines.length === 0) return null;
-  const characters = [...new Set(record.lines.map((line) => line.character))];
+  // Source scripts sometimes list lines out of order; the studio numbers and plays them in array order.
+  const lines = [...record.lines].sort((a, b) => a.start - b.start || a.end - b.end);
+  const characters = [...new Set(lines.map((line) => line.character))];
   return {
     id: `dsn-${record.id}`,
     title: record.title.trim().slice(0, 120),
-    category: pickCategory(record.title, record.lines),
+    category: pickCategory(record.title, lines),
     description: record.creator
       ? `${record.creator} tarafından paylaşılan orijinal sahne. Replikler hazır, dublajı sen yap.`
       : "Orijinal sahne. Replikler hazır, dublajı sen yap.",
     videoUrl: record.videoUrl,
     coverUrl: record.coverUrl,
     duration: record.duration,
-    difficulty: pickDifficulty(record.duration, record.lines.length),
-    lines: record.lines,
+    difficulty: pickDifficulty(record.duration, lines.length),
+    lines,
     segmentCount: record.lines.length,
     speakerCount: characters.length,
     analyzed: false,
