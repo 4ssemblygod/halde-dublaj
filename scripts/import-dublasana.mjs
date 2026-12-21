@@ -66,6 +66,11 @@ function toRecord(scene) {
     })
     .filter(Boolean);
   if (lines.length === 0) return null;
+  // The source site lists its cast from scene.characters, including characters whose lines were removed.
+  const cast = [...names.values()];
+  for (const line of lines) {
+    if (!cast.includes(line.character)) cast.push(line.character);
+  }
   return {
     id: scene.id,
     title: cleanTitle({ ...scene, lines }),
@@ -74,6 +79,7 @@ function toRecord(scene) {
     videoUrl: `${BASE}${scene.video}`,
     coverUrl: `${BASE}/api/catalog/${scene.id}/thumbnail`,
     sourceUrl: `${BASE}/`,
+    characters: cast,
     lines,
   };
 }

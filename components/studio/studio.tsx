@@ -6,7 +6,7 @@ import { ArrowLeft, Download, Wand2 } from "lucide-react";
 import { addDub, useClip } from "@/lib/clip-store";
 import { mergeDub, pickAudioMime } from "@/lib/merge";
 import type { Clip, DubLine } from "@/lib/types";
-import { createId } from "@/lib/utils";
+import { clipCast, createId, speakingCharacters } from "@/lib/utils";
 import { useMicrophone } from "@/hooks/use-microphone";
 import { VideoStage } from "./video-stage";
 import { LineList } from "./line-list";
@@ -92,7 +92,11 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
   const [analyzing, setAnalyzing] = useState(false);
   const [analysisError, setAnalysisError] = useState<string | null>(null);
 
-  const characters = [...new Set(clip.lines.map((l) => l.character))];
+  const characters = speakingCharacters(clip.lines);
+  const cast = clipCast(clip).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
+  const silentCast = Object.fromEntries(
+    cast.filter((character) => !characters.includes(character)).map((character) => [character, "repliği yok"]),
+  );
   const [selected, setSelected] = useState<string[]>(characters);
   const [extraSpeakers, setExtraSpeakers] = useState<string[]>([]);
   const speakerOptions = [...new Set([...characters, ...extraSpeakers])].sort((a, b) =>
@@ -478,7 +482,47 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
     );
   }
 
-  if (!line) return null;
+  if (!line) {
+    return (
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-5 px-4 py-10">
+        <div>
+          <h1 className="font-heading text-2xl font-extrabold tracking-tight">{clip.title}</h1>
+          <p className="text-sm text-muted-foreground">
+            {clip.category} · {clip.lines.length} replik · {speakerCountLabel} kişi · {clip.difficulty}
+          </p>
+        </div>
+        {room && me?.ready ? (
+          <WaitPanel
+            members={room.state.members}
+            isHost={room.state.isHost}
+            merging={merge.status === "merging"}
+            error={merge.status === "error" ? merge.message : null}
+            onEdit={() => markReady(false)}
+            onMerge={hostMerge}
+          />
+        ) : (
+          <section className="flex flex-col items-start gap-3 rounded-xl border border-border bg-card p-5">
+            <h2 className="font-heading text-lg font-bold">Bu rolde replik yok</h2>
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {activeCharacters.join(", ")} için bu klipte okunacak replik bulunmuyor. Kaydı arkadaşların tamamlıyor;
+              sen hazır olduğunda dublaj birleşir.
+            </p>
+            {room && (
+              <button
+                type="button"
+                onClick={finish}
+                disabled={merge.status === "merging"}
+                className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Wand2 className="size-4" aria-hidden="true" />
+                Bitirdim, Hazırım
+              </button>
+            )}
+          </section>
+        )}
+      </div>
+    );
+  }
 
   if (merge.status === "done") {
     return <MergeResult clip={clip} url={merge.url} extension={merge.extension} onRestart={restart} />;
@@ -559,7 +603,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
             count={count}
             merging={merge.status === "merging" ? merge.progress : null}
           />
-          {!room && characters.length > 1 && (
+          {!room && cast.length > 1 && (
             <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
               <div>
                 <h2 className="font-heading font-bold">Hangi karakterleri seslendireceksin?</h2>
@@ -568,7 +612,13 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
                   arka plan sesi duyulur.
                 </p>
               </div>
-              <CharacterPicker characters={characters} selected={selected} disabled={busy} onToggle={toggleCharacter} />
+              <CharacterPicker
+                characters={cast}
+                selected={selected}
+                takenBy={silentCast}
+                disabled={busy}
+                onToggle={toggleCharacter}
+              />
             </section>
           )}
           {!room && analyzedLines && (

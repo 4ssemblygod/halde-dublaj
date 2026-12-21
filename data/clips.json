@@ -1,7 +1,79 @@
 {
  "source": "https://dublasana.com/api/catalog",
- "generatedAt": "2026-12-21T13:21:14.585Z",
+ "generatedAt": "2026-12-21T19:01:25.079Z",
  "records": [
+  {
+   "id": "8fbe1dc7be7541c4abb40900fa12f899",
+   "title": "doomsday",
+   "duration": 60,
+   "creator": "caniko",
+   "videoUrl": "https://dublasana.com/api/catalog/8fbe1dc7be7541c4abb40900fa12f899/video.mp4",
+   "coverUrl": "https://dublasana.com/api/catalog/8fbe1dc7be7541c4abb40900fa12f899/thumbnail",
+   "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Reed",
+    "Thor",
+    "Doom"
+   ],
+   "lines": [
+    {
+     "id": "auto-0",
+     "character": "Reed",
+     "start": 1.9,
+     "end": 3.1,
+     "text": "Victor"
+    },
+    {
+     "id": "auto-1",
+     "character": "Reed",
+     "start": 4.2,
+     "end": 6.1,
+     "text": "Did you do this"
+    },
+    {
+     "id": "auto-2",
+     "character": "Thor",
+     "start": 30,
+     "end": 35,
+     "text": "I swear you will beg for a hell long before I grant it"
+    },
+    {
+     "id": "3992f658d1964518",
+     "character": "Doom",
+     "start": 9,
+     "end": 19.2,
+     "text": "All of you have lived stolen lives"
+    },
+    {
+     "id": "2203b5f18f3f4fc4",
+     "character": "Doom",
+     "start": 19.3,
+     "end": 22.5,
+     "text": "Is now you must give them back"
+    },
+    {
+     "id": "a1b58f205dd34ec4",
+     "character": "Reed",
+     "start": 24,
+     "end": 29,
+     "text": "Answer me Victor did you do this"
+    },
+    {
+     "id": "9a62669d917e4433",
+     "character": "Doom",
+     "start": 44.5,
+     "end": 49,
+     "text": "Hell answers to me"
+    },
+    {
+     "id": "e071cf47efad453c",
+     "character": "Doom",
+     "start": 49,
+     "end": 55.5,
+     "text": "For I am DOOOMM"
+    }
+   ]
+  },
   {
    "id": "9dc05ff18f714ca4a249e4f3861f34d6",
    "title": "Memati ve Ersoy Ulubey Adliyede kavga ediyor",
@@ -10,6 +82,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/9dc05ff18f714ca4a249e4f3861f34d6/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/9dc05ff18f714ca4a249e4f3861f34d6/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -147,6 +223,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/a55e3b79ee74462f9f26b8535bfbf1fc/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a55e3b79ee74462f9f26b8535bfbf1fc/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2",
+    "Karakter 3"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -284,6 +365,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/e174da4aeea247e88796f207987c2bc7/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e174da4aeea247e88796f207987c2bc7/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -323,6 +408,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/f968065edf284f5ba21ae17c793bbe2a/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f968065edf284f5ba21ae17c793bbe2a/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -369,6 +458,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/4648aedadb204a3ea5614e86ebfdcc51/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/4648aedadb204a3ea5614e86ebfdcc51/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -422,6 +515,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/6707e34a01d94b6ea562d51d264f974c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6707e34a01d94b6ea562d51d264f974c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Cihat",
+    "seni çift görüyorum",
+    "Burak",
+    "Cengo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -531,6 +630,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/232a6556580d4d81af003070fb7e3da1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/232a6556580d4d81af003070fb7e3da1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Seni çift görüyorum",
+    "Cihat",
+    "Burak",
+    "Cengo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -682,6 +787,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/80f385332c9a41c5a939a204ac5fd30e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/80f385332c9a41c5a939a204ac5fd30e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Burak",
+    "Bilocan",
+    "Cengo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -875,6 +985,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/daab897dc96444a4a41d4047490d3a9b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/daab897dc96444a4a41d4047490d3a9b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "baba",
+    "cocuk",
+    "dede",
+    "babaanne"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1103,6 +1219,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/d5d1e635f8084662ab4fc0b6e75a5cf1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d5d1e635f8084662ab4fc0b6e75a5cf1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "ziya",
+    "necmi",
+    "kılıç",
+    "hüsrev ağa"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1254,6 +1376,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/ca314480bcd24791b048f8c295aa0c83/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ca314480bcd24791b048f8c295aa0c83/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1321,6 +1447,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/8604174a1cf947d5ab2e4ba1196be8a1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8604174a1cf947d5ab2e4ba1196be8a1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1360,6 +1490,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/291cfa13ad6c4217b9eca8cf3c7faf33/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/291cfa13ad6c4217b9eca8cf3c7faf33/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Yeni karakter"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1406,6 +1540,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/2c86e0f168f9469ea225593e91fe9dd5/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/2c86e0f168f9469ea225593e91fe9dd5/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1585,6 +1723,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/3a764c59d5c948589b1ad0fe8da1d719/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/3a764c59d5c948589b1ad0fe8da1d719/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1603,6 +1744,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/9fa9238a5f6f453999150fc76cfbe24f/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/9fa9238a5f6f453999150fc76cfbe24f/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Huysuz",
+    "Uzun",
+    "Muhafız 1",
+    "Muhafız 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1698,6 +1845,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/6ea31993d25b492d9a93ce1c85ae48f1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6ea31993d25b492d9a93ce1c85ae48f1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "mrnahha",
+    "micheal"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1744,6 +1895,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/59cea95f09e64317a80304c5aac51118/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/59cea95f09e64317a80304c5aac51118/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "mrmahha",
+    "micheal"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1797,6 +1952,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/6747174082b3454e9e7e2139e23acff5/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6747174082b3454e9e7e2139e23acff5/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "mrhanna",
+    "micheal"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1857,6 +2016,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/651f4da0fb664414b94aa95f6df783c7/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/651f4da0fb664414b94aa95f6df783c7/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "mrhanna",
+    "micheal"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1910,6 +2073,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/280cf51d6b07494fa9e1c72d152ae341/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/280cf51d6b07494fa9e1c72d152ae341/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Micheal",
+    "mrhanna"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -1956,6 +2123,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/8365a85eb19643988277fb738ba5d1dd/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8365a85eb19643988277fb738ba5d1dd/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "micheal",
+    "mrhanna"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2037,6 +2208,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/841ae35b63d64f6ab9445f483d4fc8a0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/841ae35b63d64f6ab9445f483d4fc8a0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "micheal",
+    "mr.hunter"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2062,6 +2237,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/1cfa19dd72d2421aa67c2168c5fcb1ae/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1cfa19dd72d2421aa67c2168c5fcb1ae/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "negro",
+    "Mr.hunter",
+    "micheal"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2108,6 +2288,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/a509b1de6b4644baa756834be9c3fdbe/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a509b1de6b4644baa756834be9c3fdbe/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2189,6 +2373,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/8dde919868974585b2b205eb0f8e3966/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8dde919868974585b2b205eb0f8e3966/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2263,6 +2451,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/594ef857fe3b4cf98495a787ab418fe9/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/594ef857fe3b4cf98495a787ab418fe9/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2400,6 +2592,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/3c84431dba4140c49ed5a08e1e878d62/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/3c84431dba4140c49ed5a08e1e878d62/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2467,6 +2663,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/ca96275116bd4f30915a4ea53298b349/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ca96275116bd4f30915a4ea53298b349/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Sans",
+    "Papyrus"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2520,6 +2720,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/7858604cc58f4030ad675bc951e2184b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/7858604cc58f4030ad675bc951e2184b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "HAYDO GOTTEN YEDİ",
+    "SİQ KAFALI DAŞVAN"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2545,6 +2749,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/995d4db1622d4c0f89076fc1d88afdbd/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/995d4db1622d4c0f89076fc1d88afdbd/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "KÜFÜRBAZ HAYDO",
+    "SİQ KAFALI DAVŞAN"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2626,6 +2834,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/cb9712ed622a41ec862c74960213f6b0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/cb9712ed622a41ec862c74960213f6b0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "KÜFÜRBAZ HAYDO",
+    "SİQ KAFALI DAŞVAN"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2735,6 +2947,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/e631452896ac4cf892e3fe4ffd7325c4/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e631452896ac4cf892e3fe4ffd7325c4/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "KÜFÜRBAZ HAYDO",
+    "SİQ KAFALI DAŞVAN"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2844,6 +3060,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/74572928c62f42698b9ee910a639b9ae/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/74572928c62f42698b9ee910a639b9ae/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "KÜFÜRBAZ HAYDO",
+    "SİQ KAFALI DAŞVAN"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -2974,6 +3194,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/96442de7cc6949dfb78658ea1bcca69f/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/96442de7cc6949dfb78658ea1bcca69f/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "KÜFÜRBAZ HAYDO",
+    "SİQ KAFALI DAŞVAN"
+   ],
    "lines": [
     {
      "id": "auto-1",
@@ -3090,6 +3314,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/dfdf959dcf9c4bd897449ca829ba2120/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/dfdf959dcf9c4bd897449ca829ba2120/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "KÜFÜRBAZ HAYDO",
+    "SİQ KAFALI DAŞVAN",
+    "Necmi"
+   ],
    "lines": [
     {
      "id": "auto-3",
@@ -3206,6 +3435,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/df48e126de5c4ada8d0e5a96ecd642a7/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/df48e126de5c4ada8d0e5a96ecd642a7/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Jax",
+    "Pomni",
+    "Zooble"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -3294,6 +3528,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/e53c996bb14145b8928ae837720ba34a/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e53c996bb14145b8928ae837720ba34a/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -3319,6 +3556,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/d54954f49ebd4bb79090525ac319e12d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d54954f49ebd4bb79090525ac319e12d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Poci"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -3344,6 +3584,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/d3fc089323c24dd6a3858637332bb78d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d3fc089323c24dd6a3858637332bb78d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Huysuz",
+    "Uzun"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -3523,6 +3767,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/84dd9170ff7049f2944042601598c509/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/84dd9170ff7049f2944042601598c509/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Uzun",
+    "Huysuz"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -3632,6 +3880,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/70e01a0aa40647c3be3329cf21869378/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/70e01a0aa40647c3be3329cf21869378/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -3727,6 +3979,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/623c3e4273e74c79a16ccb618bbc64a2/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/623c3e4273e74c79a16ccb618bbc64a2/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -3801,6 +4057,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/37b13512070a4693abf9a2fe3516767c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/37b13512070a4693abf9a2fe3516767c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -3994,6 +4254,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/656740c8cd444c7b991247ab09207905/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/656740c8cd444c7b991247ab09207905/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kökan abinin eski dostu 1",
+    "kökan abinin eski dostu 2",
+    "Kökan Abe"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -4075,6 +4340,14 @@
    "videoUrl": "https://dublasana.com/api/catalog/4b8c3174855f40c2af93d15fc70f1e6f/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/4b8c3174855f40c2af93d15fc70f1e6f/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "john",
+    "arthur",
+    "dutch",
+    "micah",
+    "girimsuv",
+    "eskort haviyer"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -4163,6 +4436,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/7817b1326e2a4460956a9202b82a0685/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/7817b1326e2a4460956a9202b82a0685/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "dutch",
+    "catherine",
+    "hosea reiss",
+    "arthur"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -4258,6 +4537,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/9be94468dcee403da7dc885e9c1649e1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/9be94468dcee403da7dc885e9c1649e1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "dutch",
+    "arthur",
+    "micah"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -4332,6 +4616,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/cf5ad80c983f4243b6282fe82f79f94c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/cf5ad80c983f4243b6282fe82f79f94c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "dutch",
+    "mr cornwall"
+   ],
    "lines": [
     {
      "id": "e41d5b49f91c4ad8",
@@ -4413,6 +4701,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/863dcde7db0f40f6be87a7b0819770cb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/863dcde7db0f40f6be87a7b0819770cb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -4550,6 +4842,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/f77d67ad99134b33b0c705df11aeb47f/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f77d67ad99134b33b0c705df11aeb47f/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Cio",
+    "savaş",
+    "şair triplerine giren özgür"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -4708,6 +5005,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/e6a62bcd1a394dffb39b7a2456404982/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e6a62bcd1a394dffb39b7a2456404982/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -4754,6 +5055,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/b966d11495414d589e1612652a4584d2/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b966d11495414d589e1612652a4584d2/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "john",
+    "dutch"
+   ],
    "lines": [
     {
      "id": "auto-1",
@@ -4835,6 +5140,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/b928a4d535844bb98e2865b19e7870cf/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b928a4d535844bb98e2865b19e7870cf/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Burak",
+    "Cengo",
+    "kasiyer qadın"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5014,6 +5324,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/cb3f78cc97c64f51ab26bee1174ff5b1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/cb3f78cc97c64f51ab26bee1174ff5b1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Burak",
+    "Bilo",
+    "Cengo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5116,6 +5431,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/b9344950aac146609574f60ba5198156/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b9344950aac146609574f60ba5198156/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "yahya",
+    "rıdvan yahyanın iti",
+    "güreşen mal",
+    "hasan"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5274,6 +5595,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/dea5dcb0fb514213827bd66054a33fcb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/dea5dcb0fb514213827bd66054a33fcb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Cio Baba"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5355,6 +5679,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/ee28bf204a3d4888b0c2b9a77b7521a9/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ee28bf204a3d4888b0c2b9a77b7521a9/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Cahil burak",
+    "Gariban soyulan adam",
+    "Mal Mahmut"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5555,6 +5884,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/6619085594f3416095b11c962e745f82/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6619085594f3416095b11c962e745f82/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5720,6 +6053,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/f2a3ee582ac4489ea309373de457f7a7/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f2a3ee582ac4489ea309373de457f7a7/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5808,6 +6145,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/87def2570e484b6ebcb48b10e4aca862/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/87def2570e484b6ebcb48b10e4aca862/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Denji",
+    "Makima"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5938,6 +6279,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/e961e22ab8a0477aa2389bd1913257a1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e961e22ab8a0477aa2389bd1913257a1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "recep ivedik",
+    "dede"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -5984,6 +6329,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/0ba9a4f115a948a3b16a84a7722a5c12/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/0ba9a4f115a948a3b16a84a7722a5c12/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6009,6 +6357,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/969019d677ac4a829d532a1658a7a800/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/969019d677ac4a829d532a1658a7a800/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "BUGS BUNNY",
+    "KÜFÜRBAZ HAYDO"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6034,6 +6386,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/1b8d2ecce4f6440eb3cac7f0b396ae65/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1b8d2ecce4f6440eb3cac7f0b396ae65/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6094,6 +6450,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/23f12965dd494abbb9fb31bc3e7d77b3/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/23f12965dd494abbb9fb31bc3e7d77b3/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "mert",
+    "hayri",
+    "kamil",
+    "akım"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6217,6 +6579,14 @@
    "videoUrl": "https://dublasana.com/api/catalog/7c543d5ca0dd4a44843e287b6aa90c0b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/7c543d5ca0dd4a44843e287b6aa90c0b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "hayri",
+    "mert",
+    "hayrinin kardesi",
+    "sevim",
+    "rüstem",
+    "kamil"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6319,6 +6689,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/b02b03b4fe904981b3a2efa10cc79515/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b02b03b4fe904981b3a2efa10cc79515/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kit kat",
+    "toji"
+   ],
    "lines": [
     {
      "id": "ee0bb76939a0417b",
@@ -6386,6 +6760,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/387a49c6383d49a69d298bb3fb9750e1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/387a49c6383d49a69d298bb3fb9750e1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kitkat",
+    "toji"
+   ],
    "lines": [
     {
      "id": "1e771acae1e747be",
@@ -6418,6 +6796,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/98e7e1b88cb54c828c17721d499dbc97/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/98e7e1b88cb54c828c17721d499dbc97/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "@rspu",
+    "dayı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6450,6 +6832,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/4e4c8838438345d2af813a8be723772f/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/4e4c8838438345d2af813a8be723772f/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "adam",
+    "gadın"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6552,6 +6938,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/838d4a7b527c42dea63e6783aaaf21be/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/838d4a7b527c42dea63e6783aaaf21be/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kitkat",
+    "toji"
+   ],
    "lines": [
     {
      "id": "5a41e2fe2aa94a1d",
@@ -6591,6 +6981,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/d9a02753bbd64804a7622d9866273f47/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d9a02753bbd64804a7622d9866273f47/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Kit kat",
+    "toji"
+   ],
    "lines": [
     {
      "id": "57df1de5bde54570",
@@ -6665,6 +7059,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/b3fa0e28da5041a7b9c119e4e0493578/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b3fa0e28da5041a7b9c119e4e0493578/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6718,6 +7116,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/37fd32ad51bf457e820cf4a2269c3d51/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/37fd32ad51bf457e820cf4a2269c3d51/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Prens",
+    "Kurabiye"
+   ],
    "lines": [
     {
      "id": "5a4fac814fde4d05",
@@ -6827,6 +7229,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/a6de2a94dab44c739e71bb5fdb7c909e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a6de2a94dab44c739e71bb5fdb7c909e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Ece",
+    "Efe"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -6922,6 +7328,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/f63a43bcc56b4d84b3066294f54b66b6/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f63a43bcc56b4d84b3066294f54b66b6/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Gariban",
+    "Racon Özentisi Lavuk",
+    "Ramiz Dayı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -7122,6 +7533,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/d63a428a9c1d4a1985320b345ac4b895/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d63a428a9c1d4a1985320b345ac4b895/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Cihat Sarsılmaz",
+    "Nesih Abi",
+    "Kökkkan abe",
+    "Mazotcu Cengiz Han"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -7238,6 +7655,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/2871b614fa7c42569f3780d08db9bd9e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/2871b614fa7c42569f3780d08db9bd9e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -7256,6 +7676,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/b871dad913b04fe994a46460c628536c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b871dad913b04fe994a46460c628536c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -7330,6 +7754,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/7d15c5fdb0604081b086e86dd6caa3d0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/7d15c5fdb0604081b086e86dd6caa3d0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kit kat",
+    "toji"
+   ],
    "lines": [
     {
      "id": "315a675866c34bab",
@@ -7383,6 +7811,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/0064f28bfe454e2c996e3f1867fa693c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/0064f28bfe454e2c996e3f1867fa693c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kit kat",
+    "toji"
+   ],
    "lines": [
     {
      "id": "25f44b4d7bff4a25",
@@ -7457,6 +7889,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/869e4b074ccc4f99ad368cc0da57969e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/869e4b074ccc4f99ad368cc0da57969e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kit kat",
+    "toji"
+   ],
    "lines": [
     {
      "id": "fd9a8beb86ed4d50",
@@ -7482,6 +7918,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/a08ea3c89fcb4161933345ae3956a775/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a08ea3c89fcb4161933345ae3956a775/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Kit kat",
+    "TOJİ"
+   ],
    "lines": [
     {
      "id": "6a07e3f502ff451e",
@@ -7514,6 +7954,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/085453612d054a7594ef39afcb67e1fd/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/085453612d054a7594ef39afcb67e1fd/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Kit kat",
+    "TOJİ"
+   ],
    "lines": [
     {
      "id": "4ae7d2a479d74d88",
@@ -7553,6 +7997,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/638b941ba1444371a70ce6c231ec0517/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/638b941ba1444371a70ce6c231ec0517/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Kit kat",
+    "TOJİ"
+   ],
    "lines": [
     {
      "id": "429eb39533824eea",
@@ -7606,6 +8054,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/2c3ca23fe66c4d80a43b0ec68cd7c7d2/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/2c3ca23fe66c4d80a43b0ec68cd7c7d2/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Savaş (Bitti lan saltanatınız)",
+    "Ranzadan düşen yavşak",
+    "Mahmut",
+    "Nessih abi"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -7722,6 +8176,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/f0fdc253fa194355bea5d8f31032bdbc/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f0fdc253fa194355bea5d8f31032bdbc/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Yahya",
+    "Cengo",
+    "Burak",
+    "Rıdvangil"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -7915,6 +8375,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/1388bd9167a14d56880275dde7f3e7c4/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1388bd9167a14d56880275dde7f3e7c4/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -7933,6 +8396,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/11f278a7ea7a4ca491a797b07ddb9a69/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/11f278a7ea7a4ca491a797b07ddb9a69/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -7972,6 +8439,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/69019ea3b9b7475cb266126dda1ed494/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/69019ea3b9b7475cb266126dda1ed494/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8046,6 +8517,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/634e77040a5045eda84bc40ad5aff5b2/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/634e77040a5045eda84bc40ad5aff5b2/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8113,6 +8588,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/e65c64875a054eb8a185492ed555d1b0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e65c64875a054eb8a185492ed555d1b0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Ayvaz",
+    "Ayhun",
+    "Kuru Murad"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8313,6 +8793,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/8241675de76c4a909399a7688a56a75b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8241675de76c4a909399a7688a56a75b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8373,6 +8857,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/033d36ea79ee46f390fca0620e959a01/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/033d36ea79ee46f390fca0620e959a01/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8482,6 +8970,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/2c52960fa7b74c46a42caad09ef6b63e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/2c52960fa7b74c46a42caad09ef6b63e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Burak",
+    "Adnan",
+    "Cengo",
+    "Bilo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8605,6 +9099,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/6eae1e2d336d40f19b8f90a97eea5035/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6eae1e2d336d40f19b8f90a97eea5035/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Seyfi Dayı",
+    "Uğur",
+    "Burak",
+    "Cengo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8728,6 +9228,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/8154562ded3a4afa9f8a8bf00a146764/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8154562ded3a4afa9f8a8bf00a146764/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Arap Osman",
+    "Osmanın anası",
+    "Osmanın babası"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8907,6 +9412,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/6f477ed8d30d4d05b2f9c7e64577a76b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6f477ed8d30d4d05b2f9c7e64577a76b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Kökan abe",
+    "Cio reis",
+    "Garibo",
+    "Özgür dayı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -8960,6 +9471,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/4a75cf6627a84db0bc7e9cf783b1d720/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/4a75cf6627a84db0bc7e9cf783b1d720/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Herhangi Bir Hippo",
+    "Gloria",
+    "Moto moto"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -9083,6 +9599,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/f88e6918462e44a79e28ff9d63583309/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f88e6918462e44a79e28ff9d63583309/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Dombili İt",
+    "Şerafettin",
+    "Zargana İt"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -9227,6 +9748,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/a97615bf3a444c2e9e028d8956faa638/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a97615bf3a444c2e9e028d8956faa638/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Ana",
+    "Lavuk 1",
+    "Lavuk 2",
+    "Erşan Kuneri"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -9294,6 +9821,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/1c6ab8db2186487baecbb1ee6f3ec8a1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1c6ab8db2186487baecbb1ee6f3ec8a1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Sarı Ceketli Lavuk",
+    "Kilolu Lavuk",
+    "Erşan Kuneri"
+   ],
    "lines": [
     {
      "id": "auto-5",
@@ -9389,6 +9921,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/8e34e3bd100345979f5579cbf0fabdbe/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8e34e3bd100345979f5579cbf0fabdbe/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Çağlar Çorumlu",
+    "Komutan",
+    "Murad (Cem Yılmaz)"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -9603,6 +10140,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/f8f26ff653ae4a30b45c2d5086de78bb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f8f26ff653ae4a30b45c2d5086de78bb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Aslan (Erşan Kuneri)",
+    "Miki Muammer",
+    "Şadi"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -9740,6 +10282,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/858d96ab9e2d439a8a2816bed2baec7b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/858d96ab9e2d439a8a2816bed2baec7b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Dev 1",
+    "Dev 2",
+    "Keloğlan"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -9807,6 +10354,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/38cb81ab39a646268ec20fd6d8cd7354/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/38cb81ab39a646268ec20fd6d8cd7354/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Logar",
+    "Kuna",
+    "Cüce"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -9881,6 +10433,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/36e7f3f2bc61496fae543840e82963f4/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/36e7f3f2bc61496fae543840e82963f4/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2",
+    "Karakter 3"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -10046,6 +10603,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/de3c40d19cf940d78f6c964d165e394c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/de3c40d19cf940d78f6c964d165e394c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Lemi Galip",
+    "KızılDerili 1 (Kenan)",
+    "Aziz Vefa",
+    "Richard Thomas",
+    "Kızılderili 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -10190,6 +10754,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/5663c95ce82c4283ac8e1eac1b444b14/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/5663c95ce82c4283ac8e1eac1b444b14/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Şerif",
+    "Aziz Vefa",
+    "Buckberry"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -10411,6 +10980,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/7e9b2c4065ae4b07844dc072032f418a/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/7e9b2c4065ae4b07844dc072032f418a/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karga",
+    "Kubar",
+    "Karga'nın Adamı",
+    "Arif Işık",
+    "Köyün Şefi"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -10576,6 +11152,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/c18eac8ed02c48bba4fd466f8e5d0846/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/c18eac8ed02c48bba4fd466f8e5d0846/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Burak",
+    "Herhangi bir adam",
+    "Cengo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -10706,6 +11287,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/b1950ac5b3f7444c9ce58aa40a22f53e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b1950ac5b3f7444c9ce58aa40a22f53e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Yıldız (Anne)",
+    "Zeki (Oğul)"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -10829,6 +11414,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/1658927d6cb342649281c1eb25cc1276/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1658927d6cb342649281c1eb25cc1276/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "arif",
+    "kumo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -11008,6 +11597,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/b2dcd57f0e464c13b776f1d6f7036a16/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b2dcd57f0e464c13b776f1d6f7036a16/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Mordo",
+    "Rigby"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -11110,6 +11703,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/01bef01b05b84d319dba98621fa111a7/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/01bef01b05b84d319dba98621fa111a7/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Hotsen Hornet",
+    "McQueen"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -11226,6 +11823,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/7fbc8d63ad624dc4801c6a5a37ff846a/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/7fbc8d63ad624dc4801c6a5a37ff846a/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Burak",
+    "Seyfi",
+    "Cengo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -11307,6 +11909,14 @@
    "videoUrl": "https://dublasana.com/api/catalog/9e879aafc98d47f7bbda4b5b4bd5e2c2/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/9e879aafc98d47f7bbda4b5b4bd5e2c2/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Bilo",
+    "Mahmut",
+    "Cengo",
+    "Kökan abe",
+    "Burak",
+    "İrfo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -11493,6 +12103,14 @@
    "videoUrl": "https://dublasana.com/api/catalog/7f4aee97339a42339e7099107c3c7e5d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/7f4aee97339a42339e7099107c3c7e5d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "bahattin",
+    "tezcan",
+    "kamil",
+    "Laz Recep",
+    "hamit askabal",
+    "burak öncü"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -11735,6 +12353,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/cb9eae3ada204f9ebd77b5513ee87298/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/cb9eae3ada204f9ebd77b5513ee87298/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -11914,6 +12536,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/9c1ae39ab2ec400399f188b7964c4e3d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/9c1ae39ab2ec400399f188b7964c4e3d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Bugs Bunny",
+    "Küfürbaz Haydo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -11939,6 +12565,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/e90a651c60df43da841c53be7c43b852/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e90a651c60df43da841c53be7c43b852/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12055,6 +12685,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/3bdaba849a0a4148adbaa2d3067164eb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/3bdaba849a0a4148adbaa2d3067164eb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Gökhan",
+    "Savaş"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12185,6 +12819,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/dcc1b55f13214956967a71befa822a1e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/dcc1b55f13214956967a71befa822a1e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Soqsoq nejeep",
+    "gergedan soktay"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12224,6 +12862,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/d17f213939dc4793bee36f29c8e5d0c0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d17f213939dc4793bee36f29c8e5d0c0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "cihat sarsılır",
+    "kökan abe"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12277,6 +12919,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/81081e9df110413ea582ac26fcbb9f53/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/81081e9df110413ea582ac26fcbb9f53/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Osman Gültekin",
+    "Osman'ın arkadaşı",
+    "Velet",
+    "Kargocu",
+    "MİT ajanı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12449,6 +13098,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/875b4338bd3145beb01a43629999efb3/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/875b4338bd3145beb01a43629999efb3/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "ANA",
+    "AĞBEY",
+    "VELET",
+    "AĞA"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12642,6 +13297,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/28fdf2beecbb4a9c9439da1cb38a36c0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/28fdf2beecbb4a9c9439da1cb38a36c0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12681,6 +13340,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/0c50547d68364fab83f062fa15c11a97/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/0c50547d68364fab83f062fa15c11a97/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "y7celhan",
+    "kadın sürücü"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12720,6 +13383,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/56a333f807974d1e839ea875ef26f934/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/56a333f807974d1e839ea875ef26f934/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Cio",
+    "Mahmut",
+    "Mahmut'un Adamı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12843,6 +13511,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/e7ce182a25ca491a837e943f8fc9e139/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e7ce182a25ca491a837e943f8fc9e139/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -12952,6 +13624,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/ee1da7efc63e41549f1b6285a6974dd1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ee1da7efc63e41549f1b6285a6974dd1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "SoqSoq Necip",
+    "Nesri"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13089,6 +13765,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/4633c0133f6e4f54b781d5dd719938fa/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/4633c0133f6e4f54b781d5dd719938fa/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Aykut",
+    "Aykut'un babası"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13121,6 +13801,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/37ead6a147424d7b905d96ececf64a1b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/37ead6a147424d7b905d96ececf64a1b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13160,6 +13844,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/a1d0f6feabfe405fa12b1c89455b5a43/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a1d0f6feabfe405fa12b1c89455b5a43/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Bese",
+    "Abileri",
+    "Burak",
+    "Cengo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13255,6 +13945,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/3e2ebbb30f914fcc99ef35dee297e187/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/3e2ebbb30f914fcc99ef35dee297e187/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "A treni",
+    "Vatansever"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13392,6 +14086,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/17efd15d9d914f46ac6999e9f87b9faf/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/17efd15d9d914f46ac6999e9f87b9faf/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "mert",
+    "kamilk"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13459,6 +14157,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/ec23fb2b51e646ad9a8ad7d2f3e55fdd/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ec23fb2b51e646ad9a8ad7d2f3e55fdd/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "hayri",
+    "mert",
+    "akın",
+    "kamil"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13505,6 +14209,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/d6f7858650764f7f97bc5caa6cd5480f/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d6f7858650764f7f97bc5caa6cd5480f/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Tek İsim Sahibi ALTAN",
+    "Özgür"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13726,6 +14434,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/a870aa5ded234eec86cf9b1324bf233e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a870aa5ded234eec86cf9b1324bf233e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Özgür",
+    "Tek İsim Sahibi ALTAN",
+    "Enişte"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -13877,6 +14590,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/346ce09248274e55b17e9b2c99ebe899/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/346ce09248274e55b17e9b2c99ebe899/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Özgür",
+    "Tek isim sahibi ALTAN",
+    "Reşat",
+    "Reşat'ın Adamı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -14056,6 +14775,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/ce6d93ba69af48a78de2acbfec509b0c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ce6d93ba69af48a78de2acbfec509b0c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Reşat",
+    "Nedim",
+    "Özgür Bey",
+    "Reşat'ın Adamı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -14214,6 +14939,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/87d0125321a049528a9e5a42e8d9455d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/87d0125321a049528a9e5a42e8d9455d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Özgür",
+    "Nedim Bey (Mekanın Sahibi)",
+    "Ganyotçu",
+    "Üfleyen Arkadaş",
+    "Mertay Kardeş"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -14393,6 +15125,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/864b15c931dd4e57bd303cb1aae914ee/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/864b15c931dd4e57bd303cb1aae914ee/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Nedim Bey (Mekanın Sahibi)",
+    "Özgür Bey",
+    "Mertay Kardeş",
+    "Ganyotçu"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -14579,6 +15317,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/98311d615743492a8390af14d4d86605/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/98311d615743492a8390af14d4d86605/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Özgür Bey",
+    "Arif (Ganyotçu)",
+    "Mertay Kardeş"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -14793,6 +15536,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/67280b1ca15d4949ba93eb8049cad6a0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/67280b1ca15d4949ba93eb8049cad6a0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Gürkan abi",
+    "Duran"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -14972,6 +15719,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/941e142cef1c494f9eefb8c85aa294d5/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/941e142cef1c494f9eefb8c85aa294d5/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Duran",
+    "Orhan",
+    "Gürkan Abi"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -15130,6 +15882,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/bab0206db80247f5905f1503aa9970e3/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/bab0206db80247f5905f1503aa9970e3/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Duran",
+    "Orhan",
+    "Kuyumcu"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -15379,6 +16136,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/997eed37b0eb4fd9a9df0d81ae8980be/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/997eed37b0eb4fd9a9df0d81ae8980be/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Özgür Gezer",
+    "Tayfun",
+    "Sabri Abi",
+    "Arif (Ganyotçu)",
+    "Tayland'da arkadaşı olan dayı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -15565,6 +16329,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/5506c7a4c9b641019295721d0ebdbdb2/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/5506c7a4c9b641019295721d0ebdbdb2/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Sabri Abi",
+    "Özgür Gezer",
+    "Arif (Ganyotçu)",
+    "Tayfun"
+   ],
    "lines": [
     {
      "id": "6d8245cff621407d",
@@ -15765,6 +16535,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/59eca0930ad64cdcafaf605d89bce8c6/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/59eca0930ad64cdcafaf605d89bce8c6/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Sabri Abi",
+    "Özgür Gezer"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -15888,6 +16662,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/b1bbc34815a7490da799cd9e42b740ab/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b1bbc34815a7490da799cd9e42b740ab/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Azad",
+    "Savaş"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -15969,6 +16747,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/dda6c1eaeb1946bb8f3afc0ee59e2e28/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/dda6c1eaeb1946bb8f3afc0ee59e2e28/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Mustafa Sozen",
+    "Herhangi Bir Adam",
+    "Yusuf Sozen (menajer)"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16029,6 +16812,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/4158a8a5e9814adb83af2b363026cf44/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/4158a8a5e9814adb83af2b363026cf44/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kadın",
+    "özel biri",
+    "brofaz",
+    "erkek"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16159,6 +16948,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/e0ea41e0f14f4a1bb8f244c82f94bd92/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e0ea41e0f14f4a1bb8f244c82f94bd92/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Zahit",
+    "Zahitin Adamı",
+    "Ziya"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16282,6 +17076,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/60ece88d67a841c3b694fd5dbbf9251b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/60ece88d67a841c3b694fd5dbbf9251b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "andrew",
+    "tom",
+    "tobi"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16370,6 +17169,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/1d3750880cd14c6c88cdd05893b55851/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1d3750880cd14c6c88cdd05893b55851/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16388,6 +17190,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/10f4e4f0fb464fe7abffe23bd4032f4c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/10f4e4f0fb464fe7abffe23bd4032f4c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16483,6 +17289,14 @@
    "videoUrl": "https://dublasana.com/api/catalog/74172456ec8a468cac4777f771d2024b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/74172456ec8a468cac4777f771d2024b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Savaş",
+    "Gözlüklü abi",
+    "Yol açmayan adam",
+    "Rastgele bagrlanlar",
+    "Cengo",
+    "Cio"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16606,6 +17420,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/0608f50c5d5d4c7c84d12a01dea30a1e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/0608f50c5d5d4c7c84d12a01dea30a1e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16638,6 +17456,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/8085ec1b48b64061a1643457c8ec8ebb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8085ec1b48b64061a1643457c8ec8ebb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16677,6 +17499,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/c85850ba4ba2402496882395da6f51ed/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/c85850ba4ba2402496882395da6f51ed/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Aykut'un babası",
+    "Aykut'un oğlu",
+    "Aykut'un kızı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16716,6 +17543,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/0ba1f31a66d74608b4eba78118e9bf84/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/0ba1f31a66d74608b4eba78118e9bf84/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Faruk",
+    "Sıraç"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16755,6 +17586,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/64195a2a07ee41b2a28665e8503620c3/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/64195a2a07ee41b2a28665e8503620c3/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Gojo Satoru"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16822,6 +17656,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/8b537f0226b8425e90957da89b170414/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8b537f0226b8425e90957da89b170414/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "General Hux"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16889,6 +17726,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/b9370877bc9549c48208e42f2ef9de0b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b9370877bc9549c48208e42f2ef9de0b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Obi-Wan",
+    "Anakin"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -16977,6 +17818,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/6c7772fe317e4212a2e2474217d31243/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6c7772fe317e4212a2e2474217d31243/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Omni-Man",
+    "Invincible"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17051,6 +17896,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/68c32e9b89e44b0691168cda540a9edd/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/68c32e9b89e44b0691168cda540a9edd/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Clark",
+    "Kadın"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17132,6 +17981,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/de105cc0c4d64829b7570aa6532131de/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/de105cc0c4d64829b7570aa6532131de/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Görüşmeci",
+    "Dr. Daniels"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17213,6 +18066,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/9e868a60990948bfaed548ccdbb68ab3/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/9e868a60990948bfaed548ccdbb68ab3/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Aykut Elmas",
+    "Aykut'un annesi",
+    "Aykut'un babası"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17252,6 +18110,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/984a9652704c42e9862bb90fe4c12449/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/984a9652704c42e9862bb90fe4c12449/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Aykut Elmas",
+    "Aykut'un babası"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17284,6 +18146,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/304335a92dff4cd3bbbe48e811caf2fd/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/304335a92dff4cd3bbbe48e811caf2fd/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kadın",
+    "erkek"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17379,6 +18245,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/d26d510f54a54d05acb6125fab736197/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d26d510f54a54d05acb6125fab736197/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Huysuz",
+    "Kasiyer",
+    "Ara Ses"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17474,6 +18345,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/ebb9ecfe1637487ca9ab26752dcdfba1/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ebb9ecfe1637487ca9ab26752dcdfba1/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Fısıldayan",
+    "Yargıcı"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17513,6 +18388,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/ad4d4a203d8b476096ae51ef3e2911dd/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ad4d4a203d8b476096ae51ef3e2911dd/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Sunucu",
+    "Sinirli Bey"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17734,6 +18613,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/59a1a1650cd44009bfd5487dc75db9b8/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/59a1a1650cd44009bfd5487dc75db9b8/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2",
+    "Karakter 3"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -17920,6 +18804,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/e00f8506046442d0b9e5703223d0a9ef/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e00f8506046442d0b9e5703223d0a9ef/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Yahya",
+    "Gergedan Oktay"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18071,6 +18959,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/cbee5527abbb42ebaad413dc57497507/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/cbee5527abbb42ebaad413dc57497507/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Burak",
+    "Cengo",
+    "İrfo",
+    "Seyfi"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18187,6 +19081,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/94d8574ff6364f4ba422aa62e6fa8131/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/94d8574ff6364f4ba422aa62e6fa8131/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18275,6 +19173,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/bfb97c69c2f94b768276a06c13a1b8b8/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/bfb97c69c2f94b768276a06c13a1b8b8/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Ümid",
+    "Oyundan biri"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18426,6 +19328,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/046f523ebd2a4360bac271062a862c18/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/046f523ebd2a4360bac271062a862c18/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Zahit",
+    "Nejat"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18479,6 +19385,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/20808dd321d54580982b0b3d3140e525/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/20808dd321d54580982b0b3d3140e525/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "erkek",
+    "kadın"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18518,6 +19428,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/3d4dd87c060c456aaabc0782e550460a/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/3d4dd87c060c456aaabc0782e550460a/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Nicole",
+    "Richard",
+    "Gumball",
+    "Darwin",
+    "Anais"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18634,6 +19551,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/d3e3dfa46d814a2db0908c67dd5a4eb4/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d3e3dfa46d814a2db0908c67dd5a4eb4/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "mert",
+    "hayri",
+    "kamil",
+    "akın"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18757,6 +19680,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/a665fc23715847bf98dcae38de09248e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a665fc23715847bf98dcae38de09248e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -18859,6 +19786,16 @@
    "videoUrl": "https://dublasana.com/api/catalog/0236e8f196334f55b0c00acc05cbeeb0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/0236e8f196334f55b0c00acc05cbeeb0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2",
+    "karakter 3",
+    "karakter 4",
+    "karakter 5",
+    "karakter 6",
+    "karakter 7",
+    "karakter 8"
+   ],
    "lines": [
     {
      "id": "980099832f5e4b5d",
@@ -19017,6 +19954,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/b0d3068cfd324878b9306336747b0d1b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b0d3068cfd324878b9306336747b0d1b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "tavşan",
+    "kaplan",
+    "kuzu",
+    "tilki"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -19077,6 +20020,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/475e0c61a8e9443b94bceeed90853433/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/475e0c61a8e9443b94bceeed90853433/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "yenge",
+    "prens",
+    "köle",
+    "ana",
+    "herkes"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -19235,6 +20185,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/5b54c72d6df042c8a56ba90280fd7430/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/5b54c72d6df042c8a56ba90280fd7430/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kral",
+    "duk",
+    "prens"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -19330,6 +20285,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/32d513923e774d7a991e6097761a011c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/32d513923e774d7a991e6097761a011c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "prens",
+    "haserya",
+    "kaleş",
+    "siyon"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -19432,6 +20393,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/28247ac68b83455ca9269b248f2b6e9b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/28247ac68b83455ca9269b248f2b6e9b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Seyfi",
+    "Cengo",
+    "Burak"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -19646,6 +20612,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/f6b8cd38ba194d26a824d049038e6008/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f6b8cd38ba194d26a824d049038e6008/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Serdar",
+    "İrfo",
+    "Gökhan"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -19839,6 +20810,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/b4ef02db1eb34fa79b08aee7467b8e57/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b4ef02db1eb34fa79b08aee7467b8e57/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Cabbar",
+    "Vedo",
+    "Evdeki 1",
+    "Evdeki 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -19934,6 +20911,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/c5a02498f0e74d22a216a54525125603/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/c5a02498f0e74d22a216a54525125603/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Recep İvedik",
+    "Antrenör yardımcısi",
+    "Kamyoncu adem",
+    "Kamyoncu diger"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -20127,6 +21110,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/91704ddf4aa84c198d854e7a757caabb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/91704ddf4aa84c198d854e7a757caabb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Recep İvedik",
+    "Antrenör",
+    "Antrenör yardımcısi",
+    "Sporcu kız"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -20362,6 +21351,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/37878206cb674728a642bf789a9de75d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/37878206cb674728a642bf789a9de75d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Cengo",
+    "Burak",
+    "Bilocan",
+    "Yakupcan(cahiller 4.member)"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -20457,6 +21452,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/fcf21baffe114e42b8823d53feb5e781/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/fcf21baffe114e42b8823d53feb5e781/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -20601,6 +21600,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/c19f2e7ebeba42e88f7dafaffcc73e24/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/c19f2e7ebeba42e88f7dafaffcc73e24/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Mahmut",
+    "Necip",
+    "Gardiyan 2"
+   ],
    "lines": [
     {
      "id": "auto-1",
@@ -20689,6 +21693,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/303a8f9e31af49df936c772de8eb3f5c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/303a8f9e31af49df936c772de8eb3f5c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Şaban",
+    "Gardrop fuat"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -20728,6 +21736,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/a6e7ab34f2234fb5b467b63027cce938/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a6e7ab34f2234fb5b467b63027cce938/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -20844,6 +21856,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/7ea7c7f492ea4ce1ba4df1c95ca3a56c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/7ea7c7f492ea4ce1ba4df1c95ca3a56c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -20946,6 +21962,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/1389f9909ea847e797d8bf3d4c7708ea/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1389f9909ea847e797d8bf3d4c7708ea/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "tefeci",
+    "gökhan"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21083,6 +22103,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/ec551c3d9a5e436e9164e770f65bbb34/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ec551c3d9a5e436e9164e770f65bbb34/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Recep",
+    "Besili Camış",
+    "Neriman"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21185,6 +22210,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/c2974ef8d5b44eeead8fb12d0f6581cc/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/c2974ef8d5b44eeead8fb12d0f6581cc/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Recep",
+    "Sincap"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21336,6 +22365,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/70be09f0915749afbf6272d9c4dc48f6/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/70be09f0915749afbf6272d9c4dc48f6/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Recep",
+    "Dana"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21494,6 +22527,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/f6e5bd3ca5d748cc8ed7f8cedebc67fa/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f6e5bd3ca5d748cc8ed7f8cedebc67fa/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "FİLOZOF",
+    "CİO",
+    "ÖZGÜR",
+    "BERTO"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21673,6 +22712,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/052442a35a7b49249f41e35874a89fe8/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/052442a35a7b49249f41e35874a89fe8/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21691,6 +22733,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/5a9984fb1edf4725b78591288ff8d42d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/5a9984fb1edf4725b78591288ff8d42d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Serdar",
+    "İrfo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21744,6 +22790,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/2795c5533fe64fc8b81d5f18b4b062cb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/2795c5533fe64fc8b81d5f18b4b062cb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21797,6 +22847,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/b0176c53a0804dbf9b335550ba1482b9/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b0176c53a0804dbf9b335550ba1482b9/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "herangi bir adam",
+    "Emre",
+    "Necip",
+    "Berto"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21892,6 +22948,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/64703164e8374e729a2e8ba7a986df2d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/64703164e8374e729a2e8ba7a986df2d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "bebek",
+    "baba",
+    "anne",
+    "babanne",
+    "Kapıcı veysel"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -21945,6 +23008,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/6ac6b4c0f23a4aff9efb66daf5e478ed/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6ac6b4c0f23a4aff9efb66daf5e478ed/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "ciobaba",
+    "nessabe",
+    "herhangi bir adam",
+    "özgür"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -22026,6 +23095,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/e5ca1ff95f364f699026ae692b2ffc8e/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e5ca1ff95f364f699026ae692b2ffc8e/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2",
+    "Karakter 3",
+    "Karakter 4",
+    "Karakter 5"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -22177,6 +23253,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/05ed9434e19c4d7d875e8d53c7a83003/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/05ed9434e19c4d7d875e8d53c7a83003/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2",
+    "Karakter 3",
+    "Karakter 4",
+    "Karakter 5"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -22342,6 +23425,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/042958873f734e1dbda144edd416838a/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/042958873f734e1dbda144edd416838a/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Spiderman",
+    "Polis",
+    "Dalyarak"
+   ],
    "lines": [
     {
      "id": "e827788c9672452d",
@@ -22402,6 +23490,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/a593504296214165a74e795a19291411/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/a593504296214165a74e795a19291411/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Dayı",
+    "Basketçi 1",
+    "Basketçi 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -22588,6 +23681,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/1b04c2bfcc654125a01331461ab9afbd/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1b04c2bfcc654125a01331461ab9afbd/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "metin abi",
+    "recep",
+    "gofik"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -22718,6 +23816,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/975960e9b292422f85017fc5f7d72009/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/975960e9b292422f85017fc5f7d72009/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "bihter",
+    "matmazel"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -22792,6 +23894,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/6e9e864d2ede4726bbc55beaadd17478/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/6e9e864d2ede4726bbc55beaadd17478/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "ali rıza",
+    "onur"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -22950,6 +24056,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/52be7e2bf7df4342bac635606b7ddea5/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/52be7e2bf7df4342bac635606b7ddea5/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "kuzey tekinoğlu",
+    "ali",
+    "sami baba",
+    "müşteri"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23164,6 +24276,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/37132ac2efbb4979934234ae66a55429/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/37132ac2efbb4979934234ae66a55429/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "cengo",
+    "burak",
+    "mahmut",
+    "bilocan",
+    "esnaf"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23308,6 +24427,9 @@
    "videoUrl": "https://dublasana.com/api/catalog/e93877de24f84a03b9487958b4994b75/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e93877de24f84a03b9487958b4994b75/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23347,6 +24469,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/99d67c439b7d4d3984fa8eb0470a1ac2/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/99d67c439b7d4d3984fa8eb0470a1ac2/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23379,6 +24505,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/b0b99079503d4f5fb1780464ea2a06cb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b0b99079503d4f5fb1780464ea2a06cb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "öğretmen",
+    "deniz",
+    "sıla",
+    "leyla",
+    "teoman"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23516,6 +24649,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/8983f80521114f059b8b8bd2b5a17a0a/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/8983f80521114f059b8b8bd2b5a17a0a/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "KORSAN",
+    "MİCKEY MOUSE",
+    "ŞEYTAN",
+    "mavi peri",
+    "güvenlik"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23597,6 +24737,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/d68518bceaa940f48334c5679eac36b6/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/d68518bceaa940f48334c5679eac36b6/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Mahmut",
+    "Salih",
+    "Burak",
+    "Berto",
+    "Bilo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23734,6 +24881,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/0d61f2b3053f4d5484b878c016bf4193/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/0d61f2b3053f4d5484b878c016bf4193/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Ganyotçu",
+    "Sıçan"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23794,6 +24945,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/e7f773fda1354668ac0fbc58893f6c26/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e7f773fda1354668ac0fbc58893f6c26/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Polis",
+    "Bakugo",
+    "All might"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23833,6 +24989,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/762b7e1a0dba48cd8895919ac405cccb/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/762b7e1a0dba48cd8895919ac405cccb/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Karakter 1",
+    "Karakter 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23900,6 +25060,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/218a1f0c722944d6b796fb7a305cc3cf/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/218a1f0c722944d6b796fb7a305cc3cf/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Toji",
+    "Gojo"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -23946,6 +25110,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/84e3b9a44b0a4d1598f066cbd70abbd3/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/84e3b9a44b0a4d1598f066cbd70abbd3/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Ekrem Abi",
+    "Hüseyin"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -24118,6 +25286,13 @@
    "videoUrl": "https://dublasana.com/api/catalog/ea7e4a337fb5412f8142c549c4374c72/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ea7e4a337fb5412f8142c549c4374c72/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Mob 1",
+    "Dongsuk",
+    "Mob 2",
+    "kyuhwan",
+    "züppe"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -24220,6 +25395,14 @@
    "videoUrl": "https://dublasana.com/api/catalog/f8cf6d501f044628acef95f57e5a4ff0/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f8cf6d501f044628acef95f57e5a4ff0/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Juntae",
+    "Kyuhwan",
+    "Dongsuk",
+    "Jinwoo",
+    "züppe",
+    "mob 1"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -24329,6 +25512,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/0f1515d20e294e5aa16e6bfdc8bb0ca3/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/0f1515d20e294e5aa16e6bfdc8bb0ca3/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Fikret",
+    "it",
+    "Serkan",
+    "Eriş bey"
+   ],
    "lines": [
     {
      "id": "auto-2",
@@ -24452,6 +25641,12 @@
    "videoUrl": "https://dublasana.com/api/catalog/391ca8846a6748f28c373eab4e8ec184/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/391ca8846a6748f28c373eab4e8ec184/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Jinwoo",
+    "Dongsiksok",
+    "Mob 1",
+    "Mob 2"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -24540,6 +25735,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/de4cee6776034b6297f672d5bae0a1ea/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/de4cee6776034b6297f672d5bae0a1ea/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "TAVŞAN",
+    "HAYDO"
+   ],
    "lines": [
     {
      "id": "a15e9a93-a17f-43bd-9696-393b2ff00646",
@@ -24607,6 +25806,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/1b130e2a6d2f44e5b6fe8066db8e645b/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/1b130e2a6d2f44e5b6fe8066db8e645b/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Özgür",
+    "Tayfun",
+    "Sabri"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -24730,6 +25934,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/94a7c0afc0a2458a93cf47d25fb491cc/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/94a7c0afc0a2458a93cf47d25fb491cc/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "anne",
+    "oğlan",
+    "baba"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -24804,6 +26013,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/e6ae07c35ade480aa39aaf1fb126e9af/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/e6ae07c35ade480aa39aaf1fb126e9af/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Halil",
+    "Aykut"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -24843,6 +26056,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/ea49d89271f340329f8f76aaa5ff6d01/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/ea49d89271f340329f8f76aaa5ff6d01/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Göthan",
+    "Bilo",
+    "Cio"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -25008,6 +26226,11 @@
    "videoUrl": "https://dublasana.com/api/catalog/b0e9df490c7e48ff814dbf2bf100ed82/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/b0e9df490c7e48ff814dbf2bf100ed82/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Jotaro",
+    "Dul Am",
+    "Amda ki Genç"
+   ],
    "lines": [
     {
      "id": "auto-0",
@@ -25047,6 +26270,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/008d9527402b4226937fffcb2a3aeeb7/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/008d9527402b4226937fffcb2a3aeeb7/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Toji",
+    "Gojo"
+   ],
    "lines": [
     {
      "id": "auto-1",
@@ -25121,6 +26348,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/814b6bca0ac64b48b8b1bf374e34050c/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/814b6bca0ac64b48b8b1bf374e34050c/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Toji",
+    "Gojo"
+   ],
    "lines": [
     {
      "id": "auto-1",
@@ -25160,6 +26391,10 @@
    "videoUrl": "https://dublasana.com/api/catalog/f95b81a809ca4cc08dbb1d546550537d/video.mp4",
    "coverUrl": "https://dublasana.com/api/catalog/f95b81a809ca4cc08dbb1d546550537d/thumbnail",
    "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "Genç",
+    "Göthan"
+   ],
    "lines": [
     {
      "id": "auto-0",

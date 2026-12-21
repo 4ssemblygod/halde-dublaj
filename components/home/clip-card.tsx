@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Clock, Download, ExternalLink, MessageSquareQuote, Mic } from "lucide-react";
 import type { Clip, Difficulty } from "@/lib/types";
-import { cn, formatTime } from "@/lib/utils";
+import { clipCast, cn, formatTime } from "@/lib/utils";
 import { ClipThumb } from "@/components/media/clip-thumb";
 
 const DIFFICULTY_STYLES: Record<Difficulty, string> = {
@@ -17,7 +17,7 @@ export function ClipCard({ clip }: { clip: Clip }) {
   const [hovered, setHovered] = useState(false);
   const [mediaError, setMediaError] = useState(false);
   const segmentCount = clip.segmentCount ?? (clip.lines.length > 0 ? clip.lines.length : null);
-  const speakerCount = clip.speakerCount ?? (clip.lines.length > 0 ? new Set(clip.lines.map((line) => line.character)).size : null);
+  const speakerCount = clip.speakerCount ?? (clip.lines.length > 0 ? clipCast(clip).length : null);
   const sourceUrl = clip.credit?.match(/https?:\/\/\S+/)?.[0];
   const sourceHost = sourceUrl ? new URL(sourceUrl).hostname.replace(/^www\./, "") : null;
 

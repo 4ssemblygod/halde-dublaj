@@ -209,11 +209,13 @@ export async function POST(request: Request, { params }: Ctx) {
     const body = (await request.json().catch(() => null)) as { ready?: unknown } | null;
     if (typeof body?.ready !== "boolean") return jsonError("Geçersiz istek.", 400);
     if (body.ready) {
+      if (member.characters.length === 0) return jsonError("Önce karakter seç.", 400);
       const ownLineIds = clip.lines.filter((l) => member.characters.includes(l.character)).map((l) => l.id);
-      if (ownLineIds.length === 0) return jsonError("Önce karakter seç.", 400);
-      const { data } = await db().from("dub_room_takes").select("line_id").eq("member_id", member.id);
-      const have = new Set(((data ?? []) as { line_id: string }[]).map((t) => t.line_id));
-      if (!ownLineIds.every((id) => have.has(id))) return jsonError("Önce tüm repliklerini kaydet.", 400);
+      if (ownLineIds.length > 0) {
+        const { data } = await db().from("dub_room_takes").select("line_id").eq("member_id", member.id);
+        const have = new Set(((data ?? []) as { line_id: string }[]).map((t) => t.line_id));
+        if (!ownLineIds.every((id) => have.has(id))) return jsonError("Önce tüm repliklerini kaydet.", 400);
+      }
     }
     await db().from("dub_room_members").update({ ready: body.ready }).eq("id", member.id);
     if (!body.ready && room.merged_at) await db().from("dub_rooms").update({ merged_at: null }).eq("id", room.id);
