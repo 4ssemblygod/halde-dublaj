@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { ArrowRight, Headphones, Mic, MicOff, Play, RotateCcw, Square, Volume2, Wand2 } from "lucide-react";
-import type { DubLine } from "@/lib/types";
 import type { useMicrophone } from "@/hooks/use-microphone";
 import { cn } from "@/lib/utils";
 import { LevelMeter } from "./level-meter";
@@ -18,7 +17,6 @@ const secondaryBtn = `${btn} border border-border bg-background text-foreground 
 const recordBtn = `${btn} bg-record text-record-foreground hover:opacity-90`;
 
 export function ControlPanel({
-  line,
   index,
   total,
   phase,
@@ -39,7 +37,6 @@ export function ControlPanel({
 }: {
   finishLabel?: string;
   finishDisabled?: boolean;
-  line: DubLine;
   index: number;
   total: number;
   phase: Phase;

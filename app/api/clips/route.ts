@@ -18,7 +18,6 @@ export async function GET(request: Request) {
       duration: clip.duration,
       videoUrl: clip.videoUrl,
       analyzed: clip.lines.length > 0,
-      verified: clip.analyzed === true,
       speakerCount: clip.lines.length > 0 ? new Set(clip.lines.map((l) => l.character)).size : null,
     }));
   return Response.json({ clips: matches }, { headers: { "Cache-Control": "no-store" } });

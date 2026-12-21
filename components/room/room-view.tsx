@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import useSWR from "swr";
 import { Check, Copy, Eye, Loader2, Lock, Play, Search, X } from "lucide-react";
 import type { Clip } from "@/lib/types";
@@ -10,6 +10,7 @@ import {
   getToken,
   roomRequest,
   saveToken,
+  subscribeToken,
   useRoomState,
   type RemoteTake,
   type RoomState,
@@ -36,7 +37,6 @@ interface ClipSummary {
   duration: number;
   videoUrl: string;
   analyzed: boolean;
-  verified?: boolean;
   speakerCount: number | null;
 }
 
@@ -47,15 +47,10 @@ const jsonFetcher = async <T,>(url: string): Promise<T> => {
 };
 
 export function RoomView({ code }: { code: string }) {
-  const [token, setToken] = useState<string | null | undefined>(undefined);
-
-  useEffect(() => {
-    setToken(getToken(code));
-  }, [code]);
+  const token = useSyncExternalStore<string | null | undefined>(subscribeToken, () => getToken(code), () => undefined);
 
   const { data: state, error, mutate } = useRoomState(code, token, () => {
     clearToken(code);
-    setToken(null);
   });
   const { data: clipData, error: clipError } = useSWR<{ clip: Clip }>(
     state?.clipId && token ? `/api/clips/${state.clipId}` : null,
@@ -78,7 +73,6 @@ export function RoomView({ code }: { code: string }) {
         state={state}
         onJoined={(newToken) => {
           saveToken(code, newToken);
-          setToken(newToken);
         }}
       />
     );
@@ -401,7 +395,7 @@ function ClipStep({
     setBusyId(clip.id);
     setError(null);
     try {
-      if (!clip.analyzed || !clip.verified) {
+      if (!clip.analyzed) {
         setStatus("Klip analiz ediliyor, replikler ve karakterler çıkarılıyor…");
         const response = await fetch("/api/diarize", {
           method: "POST",
@@ -409,10 +403,8 @@ function ClipStep({
           body: JSON.stringify({ url: clip.videoUrl, clipId: clip.id }),
         });
         const result = (await response.json().catch(() => ({}))) as { segmentCount?: number; error?: string };
-        if (!response.ok) {
-          // Rough captions already exist, so a missing transcription key must not block the room.
-          if (!clip.analyzed) throw new Error(result.error ?? "Klip analiz edilemedi.");
-        } else if (!result.segmentCount) throw new Error("Bu klipte konuşma algılanamadı.");
+        if (!response.ok) throw new Error(result.error ?? "Klip analiz edilemedi.");
+        if (!result.segmentCount) throw new Error("Bu klipte konuşma algılanamadı.");
       }
       setStatus("Klip odaya ekleniyor…");
       await roomRequest(`/${code}/clip`, token, { json: { clipId: clip.id } });
