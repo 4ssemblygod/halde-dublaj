@@ -373,7 +373,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
       if (room.state.merged) {
         autoMerged.current = true;
         setMerge({ status: "idle" });
-        await roomMerge();
+        await runMerge(await room.fetchTakes());
       } else {
         await room.requestMerge();
       }
@@ -603,7 +603,6 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         <ControlPanel
           finishLabel={room ? (uploadsDone ? "Bitirdim, Hazırım" : "Kayıtlar yükleniyor…") : undefined}
           finishDisabled={!uploadsDone}
-          line={line}
           index={myLines.indexOf(line)}
           total={myLines.length}
           phase={phase}

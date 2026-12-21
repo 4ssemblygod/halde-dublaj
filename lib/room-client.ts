@@ -32,6 +32,18 @@ export interface RemoteTake {
 }
 
 const storageKey = (code: string) => `halde-oda-${code}`;
+const tokenListeners = new Set<() => void>();
+
+function notifyTokenChange() {
+  for (const listener of tokenListeners) listener();
+}
+
+export function subscribeToken(listener: () => void) {
+  tokenListeners.add(listener);
+  return () => {
+    tokenListeners.delete(listener);
+  };
+}
 
 export function getToken(code: string) {
   try {
@@ -45,12 +57,14 @@ export function saveToken(code: string, token: string) {
   try {
     localStorage.setItem(storageKey(code), token);
   } catch {}
+  notifyTokenChange();
 }
 
 export function clearToken(code: string) {
   try {
     localStorage.removeItem(storageKey(code));
   } catch {}
+  notifyTokenChange();
 }
 
 export async function roomRequest<T = unknown>(

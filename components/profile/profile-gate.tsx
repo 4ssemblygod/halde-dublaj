@@ -38,7 +38,7 @@ function ProfileDialog({
   onClose: () => void;
 }) {
   const [name, setName] = useState(initialName);
-  const [color, setColor] = useState<string>(initialColor ?? AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)]);
+  const [color, setColor] = useState<string>(() => initialColor ?? AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)]);
   const trimmed = name.replace(/\s+/g, " ").trim();
 
   const submit = (event: FormEvent) => {
