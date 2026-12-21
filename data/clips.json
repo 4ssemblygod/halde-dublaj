@@ -1,7 +1,144 @@
 {
  "source": "https://dublasana.com/api/catalog",
- "generatedAt": "2026-12-20T17:19:14.789Z",
+ "generatedAt": "2026-12-21T13:21:14.585Z",
  "records": [
+  {
+   "id": "9dc05ff18f714ca4a249e4f3861f34d6",
+   "title": "Memati ve Ersoy Ulubey Adliyede kavga ediyor",
+   "duration": 54,
+   "creator": "Rookie",
+   "videoUrl": "https://dublasana.com/api/catalog/9dc05ff18f714ca4a249e4f3861f34d6/video.mp4",
+   "coverUrl": "https://dublasana.com/api/catalog/9dc05ff18f714ca4a249e4f3861f34d6/thumbnail",
+   "sourceUrl": "https://dublasana.com/",
+   "lines": [
+    {
+     "id": "auto-0",
+     "character": "Karakter 2",
+     "start": 0,
+     "end": 2.6,
+     "text": "Benim kimseden bir şikayetim yok."
+    },
+    {
+     "id": "auto-1",
+     "character": "Karakter 1",
+     "start": 2.88,
+     "end": 4.3,
+     "text": "Aferin koçum."
+    },
+    {
+     "id": "auto-2",
+     "character": "Karakter 1",
+     "start": 5.29,
+     "end": 8.05,
+     "text": "Polat Alemdar sizi iyi yetiştirmiş."
+    },
+    {
+     "id": "auto-3",
+     "character": "Karakter 2",
+     "start": 8.71,
+     "end": 10.81,
+     "text": "Yalnız bir soru sormak istiyorum."
+    },
+    {
+     "id": "auto-4",
+     "character": "Karakter 2",
+     "start": 11.13,
+     "end": 12.13,
+     "text": "Gerek yok soruya."
+    },
+    {
+     "id": "auto-5",
+     "character": "Karakter 1",
+     "start": 14.1,
+     "end": 15.68,
+     "text": "Sorsun çocuk Savcı Bey."
+    },
+    {
+     "id": "auto-6",
+     "character": "Karakter 1",
+     "start": 16,
+     "end": 17.82,
+     "text": "Ne soracaksa sorsun."
+    },
+    {
+     "id": "auto-7",
+     "character": "Karakter 1",
+     "start": 21,
+     "end": 21.84,
+     "text": "Hadi koçum."
+    },
+    {
+     "id": "auto-8",
+     "character": "Karakter 1",
+     "start": 21.88,
+     "end": 23.7,
+     "text": "Ne soracaksan sor."
+    },
+    {
+     "id": "auto-9",
+     "character": "Karakter 1",
+     "start": 25.05,
+     "end": 26.23,
+     "text": "Bekletme beni."
+    },
+    {
+     "id": "auto-10",
+     "character": "Karakter 1",
+     "start": 26.29,
+     "end": 27.61,
+     "text": "İşim gücüm var."
+    },
+    {
+     "id": "auto-11",
+     "character": "Karakter 2",
+     "start": 28.98,
+     "end": 32.8,
+     "text": "Sonradan mı şey oldun anadan doğmamı"
+    },
+    {
+     "id": "auto-13",
+     "character": "Karakter 2",
+     "start": 48.45,
+     "end": 51.56,
+     "text": "Nerede olursan ol seni ellerimle boğacağım."
+    },
+    {
+     "id": "461e63720a6c40d7",
+     "character": "Karakter 2",
+     "start": 32.7,
+     "end": 37,
+     "text": "Gel lan buraya bırak bırak"
+    },
+    {
+     "id": "af8093e7f80e4d34",
+     "character": "Karakter 2",
+     "start": 38.2,
+     "end": 39.3,
+     "text": "Çıkarın dışarı"
+    },
+    {
+     "id": "ae028c00803c493f",
+     "character": "Karakter 2",
+     "start": 39.5,
+     "end": 42.5,
+     "text": "Bırak Ahhh"
+    },
+    {
+     "id": "3084a8c49655402a",
+     "character": "Karakter 1",
+     "start": 45.7,
+     "end": 48.7,
+     "text": "Memati aramıza kan girdi"
+    },
+    {
+     "id": "944a3e2cfb5b446b",
+     "character": "Karakter 1",
+     "start": 51.6,
+     "end": 54,
+     "text": "BIRAK LAN"
+    }
+   ]
+  },
   {
    "id": "a55e3b79ee74462f9f26b8535bfbf1fc",
    "title": "Yasak güzelim yasak",

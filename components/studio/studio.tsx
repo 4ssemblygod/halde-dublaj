@@ -394,7 +394,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
 
   const finish = room ? () => markReady(true) : () => runMerge();
 
-  const analyzeClip = async ({ silent = false }: { silent?: boolean } = {}) => {
+  const analyzeClip = async () => {
     setAnalyzing(true);
     setAnalysisError(null);
     try {
@@ -420,23 +420,11 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
       setIndex(0);
       setAnalyzedLines(lines);
     } catch (error) {
-      if (!silent) setAnalysisError(error instanceof Error ? error.message : "Klip analiz edilemedi.");
+      setAnalysisError(error instanceof Error ? error.message : "Klip analiz edilemedi.");
     } finally {
       setAnalyzing(false);
     }
   };
-
-  const captionsChecked = useRef(false);
-  const captionsOutdated = canAnalyze && !baseClip.analyzed && baseClip.lines.length > 0 && !room;
-  const refreshCaptions = useEffectEvent(() => {
-    void analyzeClip({ silent: true });
-  });
-
-  useEffect(() => {
-    if (captionsChecked.current || !captionsOutdated) return;
-    captionsChecked.current = true;
-    refreshCaptions();
-  }, [captionsOutdated]);
 
   const restart = () => {
     setTakes((prev) => {
@@ -514,11 +502,6 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
             <p className="text-sm text-muted-foreground">
               {clip.category} · {analysis ? `${analysis.segmentCount} replik · ${speakerCountLabel} kişi` : `${clip.lines.length} replik`} · {clip.difficulty}
             </p>
-            {analyzing && clip.lines.length > 0 && (
-              <p role="status" className="text-xs text-muted-foreground">
-                Replik metinleri yenileniyor…
-              </p>
-            )}
             {canAnalyze && !analyzedLines && clip.lines.length === 0 && (
               <div className="mt-2 flex flex-col items-start gap-1">
                 <button

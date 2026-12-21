@@ -1,5 +1,5 @@
 import { getClipById, isAllowedMediaUrl, saveAnalysis } from "@/lib/catalog-server";
-import { getDublasanaClips } from "@/lib/dublasana-clips";
+import { getDublasanaClip, getDublasanaClips } from "@/lib/dublasana-clips";
 import { inheritCharacterNames, segmentsToLines } from "@/lib/segments";
 
 export const maxDuration = 60;
@@ -112,7 +112,17 @@ export async function POST(request: Request) {
   if (known && known.videoUrl !== body.url) {
     return Response.json({ error: "Klip ile medya adresi eşleşmiyor." }, { status: 400 });
   }
-  // Only a saved analysis counts as cached; the source site's rough captions are re-transcribed once and then reused.
+  // Dublasana clips ship their own script (line texts, timings and character names), so it is used as-is.
+  const source = typeof body.clipId === "string" ? getDublasanaClip(body.clipId) : undefined;
+  if (source && source.lines.length > 0) {
+    return Response.json({
+      lines: source.lines,
+      segmentCount: source.lines.length,
+      speakerCount: new Set(source.lines.map((line) => line.character)).size,
+      cached: true,
+    });
+  }
+  // Only a saved analysis counts as cached; captions without source text are transcribed once and then reused.
   if (known?.analyzed && known.lines.length > 0) {
     return Response.json({
       lines: known.lines,
