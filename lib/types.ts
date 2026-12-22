@@ -24,6 +24,8 @@ export interface Clip {
   duration: number;
   difficulty: Difficulty;
   lines: DubLine[];
+  /** Source site's full cast list, including characters whose lines were removed. */
+  characters?: string[];
   segmentCount?: number | null;
   speakerCount?: number | null;
   /** True when the lines come from a saved server-side transcription instead of rough source captions. */

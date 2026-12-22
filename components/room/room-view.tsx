@@ -16,6 +16,7 @@ import {
   type RoomState,
 } from "@/lib/room-client";
 import { useProfile } from "@/lib/profile";
+import { clipCast } from "@/lib/utils";
 import { CharacterPicker } from "@/components/studio/character-picker";
 import { ClipThumb } from "@/components/media/clip-thumb";
 import { StudioSession } from "@/components/studio/studio";
@@ -541,9 +542,7 @@ function Lobby({
   token: string;
   onChanged: () => Promise<void>;
 }) {
-  const characters = [...new Set(clip.lines.map((l) => l.character))].sort((a, b) =>
-    a.localeCompare(b, "tr", { numeric: true }),
-  );
+  const characters = clipCast(clip).sort((a, b) => a.localeCompare(b, "tr", { numeric: true }));
   const me = state.members.find((m) => m.me);
   const confirmed = me?.characters ?? [];
   const [busyRole, setBusyRole] = useState<string | null>(null);

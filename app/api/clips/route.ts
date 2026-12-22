@@ -1,4 +1,5 @@
 import { getAllClips } from "@/lib/catalog-server";
+import { clipCast } from "@/lib/utils";
 
 const RESULT_LIMIT = 24;
 
@@ -18,7 +19,7 @@ export async function GET(request: Request) {
       duration: clip.duration,
       videoUrl: clip.videoUrl,
       analyzed: clip.lines.length > 0,
-      speakerCount: clip.lines.length > 0 ? new Set(clip.lines.map((l) => l.character)).size : null,
+      speakerCount: clip.lines.length > 0 ? clipCast(clip).length : null,
     }));
   return Response.json({ clips: matches }, { headers: { "Cache-Control": "no-store" } });
 }

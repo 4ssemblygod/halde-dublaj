@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { getClipById } from "@/lib/catalog-server";
 import type { Clip } from "@/lib/types";
+import { clipCast } from "@/lib/utils";
 
 export interface RoomRow {
   id: string;
@@ -55,7 +56,7 @@ export async function getRoomClip(clipId: string): Promise<Clip | null> {
 }
 
 export function clipCharacters(clip: Clip) {
-  return [...new Set(clip.lines.map((line) => line.character))];
+  return clipCast(clip);
 }
 
 export function newRoomCode() {

@@ -1,5 +1,6 @@
 import rawData from "@/data/clips.json";
 import type { Category, Clip, Difficulty, DubLine } from "@/lib/types";
+import { clipCast } from "@/lib/utils";
 
 interface RawRecord {
   id: string;
@@ -9,6 +10,7 @@ interface RawRecord {
   videoUrl: string;
   coverUrl: string;
   sourceUrl: string;
+  characters?: string[];
   lines: DubLine[];
 }
 
@@ -35,7 +37,7 @@ function toClip(record: RawRecord): Clip | null {
   if (!Array.isArray(record.lines) || record.lines.length === 0) return null;
   // Source scripts sometimes list lines out of order; the studio numbers and plays them in array order.
   const lines = [...record.lines].sort((a, b) => a.start - b.start || a.end - b.end);
-  const characters = [...new Set(lines.map((line) => line.character))];
+  const characters = clipCast({ characters: record.characters, lines });
   return {
     id: `dsn-${record.id}`,
     title: record.title.trim().slice(0, 120),
@@ -48,6 +50,7 @@ function toClip(record: RawRecord): Clip | null {
     duration: record.duration,
     difficulty: pickDifficulty(record.duration, lines.length),
     lines,
+    characters,
     segmentCount: record.lines.length,
     speakerCount: characters.length,
     analyzed: false,

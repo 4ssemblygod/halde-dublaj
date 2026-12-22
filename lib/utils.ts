@@ -1,6 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import type { Difficulty, DubLine } from "./types";
+import type { Clip, Difficulty, DubLine } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -17,6 +17,19 @@ export function formatTimePrecise(seconds: number) {
   const safe = Number.isFinite(seconds) ? Math.max(0, seconds) : 0;
   const tenths = Math.floor((safe * 10) % 10);
   return `${formatTime(safe)}.${tenths}`;
+}
+
+export function speakingCharacters(lines: DubLine[]): string[] {
+  return [...new Set(lines.map((line) => line.character))];
+}
+
+/** The clip's cast matches the source site: declared characters first, then anyone who only appears in the lines. */
+export function clipCast(clip: Pick<Clip, "characters" | "lines">): string[] {
+  const cast = [...new Set(clip.characters ?? [])];
+  for (const character of speakingCharacters(clip.lines)) {
+    if (!cast.includes(character)) cast.push(character);
+  }
+  return cast;
 }
 
 export function estimateDifficulty(lines: DubLine[]): Difficulty {

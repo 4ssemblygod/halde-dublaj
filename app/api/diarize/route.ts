@@ -1,6 +1,7 @@
 import { getClipById, isAllowedMediaUrl, saveAnalysis } from "@/lib/catalog-server";
 import { getDublasanaClip, getDublasanaClips } from "@/lib/dublasana-clips";
 import { inheritCharacterNames, segmentsToLines } from "@/lib/segments";
+import { clipCast } from "@/lib/utils";
 
 export const maxDuration = 60;
 
@@ -118,7 +119,7 @@ export async function POST(request: Request) {
     return Response.json({
       lines: source.lines,
       segmentCount: source.lines.length,
-      speakerCount: new Set(source.lines.map((line) => line.character)).size,
+      speakerCount: clipCast(source).length,
       cached: true,
     });
   }
