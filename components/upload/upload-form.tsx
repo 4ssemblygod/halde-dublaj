@@ -127,6 +127,7 @@ export function UploadForm() {
       difficulty: estimateDifficulty(sorted),
       lines: sorted.map((l) => ({ ...l, character: l.character.trim() || "Karakter", text: l.text.trim() })),
       origin: "kullanici",
+      fileName: video.name,
     });
     router.push(`/studyo/${id}`);
   };
