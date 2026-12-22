@@ -13,6 +13,7 @@ export function VideoStage({
   phase,
   count,
   merging,
+  mergingStage,
 }: {
   videoRef: RefObject<HTMLVideoElement | null>;
   clip: Clip;
@@ -21,6 +22,7 @@ export function VideoStage({
   phase: Phase;
   count: number;
   merging: number | null;
+  mergingStage?: string | null;
 }) {
   const timelineRef = useRef<HTMLDivElement>(null);
   const lineFillRef = useRef<HTMLDivElement>(null);
@@ -105,7 +107,7 @@ export function VideoStage({
 
         {merging !== null && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-background/80 p-6 text-center">
-            <p className="font-heading text-2xl font-bold">Sesler videoyla birleştiriliyor…</p>
+            <p className="font-heading text-2xl font-bold">{mergingStage ?? "Sesler videoyla birleştiriliyor…"}</p>
             <div className="h-2 w-full max-w-sm overflow-hidden rounded-full bg-muted">
               <div className="h-full rounded-full bg-primary transition-[width]" style={{ width: `${merging * 100}%` }} />
             </div>
