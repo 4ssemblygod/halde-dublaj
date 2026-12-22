@@ -563,7 +563,8 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
         </div>
         <div className="flex items-center gap-2">
           <a
-            href={`/api/clips/${clip.id}/download`}
+            href={clip.origin === "kullanici" ? clip.videoUrl : `/api/clips/${clip.id}/download`}
+            download={clip.origin === "kullanici" ? (clip.fileName ?? clip.title) : undefined}
             className="inline-flex h-11 items-center gap-2 rounded-lg border border-border bg-card px-4 font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             title="Videoyu indir"
           >

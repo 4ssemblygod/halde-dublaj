@@ -31,6 +31,8 @@ export interface Clip {
   /** True when the lines come from a saved server-side transcription instead of rough source captions. */
   analyzed?: boolean;
   origin: "ornek" | "kullanici";
+  /** Original filename of a user-uploaded clip, used for client-side downloads. */
+  fileName?: string;
   credit?: string;
 }
 
