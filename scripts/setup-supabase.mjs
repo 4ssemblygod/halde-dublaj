@@ -7,7 +7,18 @@ const projectRoot = resolve(import.meta.dirname, "..");
 const connectionString = process.env.POSTGRES_URL_NON_POOLING ?? process.env.POSTGRES_URL;
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY;
-const bucket = "dub-takes";
+const buckets = [
+  {
+    id: "dub-takes",
+    fileSizeLimit: 6 * 1024 * 1024,
+    allowedMimeTypes: ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg"],
+  },
+  {
+    id: "clip-backgrounds",
+    fileSizeLimit: 30 * 1024 * 1024,
+    allowedMimeTypes: ["audio/mpeg", "audio/mp4", "audio/wav", "audio/webm", "audio/ogg", "application/json"],
+  },
+];
 
 if (!connectionString || !supabaseUrl || !serviceKey) {
   console.error("POSTGRES_URL, SUPABASE_URL ve SUPABASE_SERVICE_ROLE_KEY gerekli.");
@@ -36,24 +47,26 @@ try {
 }
 
 const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` };
-const existing = await fetch(`${supabaseUrl}/storage/v1/bucket/${bucket}`, { headers });
-if (existing.ok) {
-  console.log(`Depolama kovası hazır: ${bucket}`);
-} else {
+for (const bucket of buckets) {
+  const existing = await fetch(`${supabaseUrl}/storage/v1/bucket/${bucket.id}`, { headers });
+  if (existing.ok) {
+    console.log(`Depolama kovası hazır: ${bucket.id}`);
+    continue;
+  }
   const created = await fetch(`${supabaseUrl}/storage/v1/bucket`, {
     method: "POST",
     headers: { ...headers, "Content-Type": "application/json" },
     body: JSON.stringify({
-      id: bucket,
-      name: bucket,
+      id: bucket.id,
+      name: bucket.id,
       public: false,
-      file_size_limit: 6 * 1024 * 1024,
-      allowed_mime_types: ["audio/webm", "audio/mp4", "audio/ogg", "audio/mpeg"],
+      file_size_limit: bucket.fileSizeLimit,
+      allowed_mime_types: bucket.allowedMimeTypes,
     }),
   });
   if (!created.ok) {
     console.error("Depolama kovası oluşturulamadı:", created.status, await created.text());
     process.exit(1);
   }
-  console.log(`Depolama kovası oluşturuldu: ${bucket}`);
+  console.log(`Depolama kovası oluşturuldu: ${bucket.id}`);
 }

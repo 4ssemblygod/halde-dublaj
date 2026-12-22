@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Download, Wand2 } from "lucide-react";
 import { addDub, useClip } from "@/lib/clip-store";
-import { mergeDub, pickAudioMime } from "@/lib/merge";
+import { downloadClipVideo, mergeDub, pickAudioMime } from "@/lib/merge";
+import { ensureBackgroundStems } from "@/lib/background-client";
+import { exportClipAudio } from "@/lib/audio-export";
 import type { Clip, DubLine } from "@/lib/types";
 import { clipCast, createId, speakingCharacters } from "@/lib/utils";
 import { useMicrophone } from "@/hooks/use-microphone";
@@ -60,7 +62,7 @@ export function Studio({ clipId, initialClip }: { clipId: string; initialClip?: 
 
 type MergeState =
   | { status: "idle" }
-  | { status: "merging"; progress: number }
+  | { status: "merging"; progress: number; stage: string }
   | { status: "done"; url: string; extension: string; mimeType: string }
   | { status: "error"; message: string };
 
@@ -300,7 +302,8 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
   const runMerge = async (remote: RemoteTake[] = []) => {
     stopPlayback();
     const audioContext = new AudioContext();
-    setMerge({ status: "merging", progress: 0 });
+    const report = (progress: number, stage: string) => setMerge({ status: "merging", progress, stage });
+    setMerge({ status: "merging", progress: 0, stage: "Hazırlanıyor…" });
     try {
       const own = myLines
         .filter((l) => takes[l.id])
@@ -317,9 +320,22 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
       );
       const all = [...own, ...others];
       const lineById = new Map(clip.lines.map((l) => [l.id, l]));
+      const videoBlob = await downloadClipVideo(clip.videoUrl, (ratio) => report(ratio * 0.08, "Video indiriliyor…"));
+
+      // Hazır ayrılmış arka planı olan klipler onu kullanır; diğerlerinde konuşma ayrıştırma servise bırakılır.
+      let backgroundStems: string[] | undefined;
+      if (clip.backgroundUrl) {
+        backgroundStems = [clip.backgroundUrl];
+      } else {
+        report(0.08, "Arka plan sesi ayrıştırılıyor…");
+        const audio = await exportClipAudio(videoBlob, audioContext);
+        backgroundStems = (await ensureBackgroundStems(clip.id, audio, (stage) => report(0.08, stage))) ?? undefined;
+      }
+
       const output = await mergeDub({
         videoUrl: clip.videoUrl,
-        backgroundUrl: clip.backgroundUrl,
+        videoBlob,
+        backgroundStems,
         audioContext,
         watermark: "Halde Dublaj",
         lines: clip.lines,
@@ -327,7 +343,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
           const line = lineById.get(t.lineId);
           return { blob: t.blob, offset: t.offset, maxDuration: line ? Math.max(0.2, line.end - t.offset) : undefined };
         }),
-        onProgress: (progress) => setMerge({ status: "merging", progress }),
+        onProgress: (progress) => report(0.1 + progress * 0.85, "Sesler videoyla birleştiriliyor…"),
       });
       const url = URL.createObjectURL(output.blob);
       addDub({
@@ -602,6 +618,7 @@ export function StudioSession({ clip: baseClip, room }: { clip: Clip; room?: Roo
             phase={phase}
             count={count}
             merging={merge.status === "merging" ? merge.progress : null}
+            mergingStage={merge.status === "merging" ? merge.stage : null}
           />
           {!room && cast.length > 1 && (
             <section className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">

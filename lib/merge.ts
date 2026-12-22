@@ -11,7 +11,10 @@ export interface DubTake {
 
 export interface MergeOptions {
   videoUrl: string;
-  backgroundUrl?: string;
+  /** Already downloaded clip video, so the background can be prepared without fetching the file twice. */
+  videoBlob?: Blob;
+  /** Separated music + effects stems (voices removed). Summed and played under the dub for the whole clip. */
+  backgroundStems?: string[];
   takes: DubTake[];
   /** Dialogue timing of the clip, used to mute the original voice when there is no separated background stem. */
   lines?: Array<{ start: number; end: number }>;
@@ -58,12 +61,10 @@ const SPEECH_PAD_START = 0.06;
 const SPEECH_PAD_END = 0.12;
 const GATE_RAMP = 0.02;
 
-const STEM_MIN_QUALITY = 0.35;
-const STEM_MAX_GAIN = 1.6;
-const MIN_GAP_SECONDS = 0.3;
-const MAX_BED_SEGMENT_SECONDS = 3;
-const MAX_BED_TOTAL_SECONDS = 12;
-const BED_FADE_SECONDS = 0.035;
+const BED_FFT_SIZE = 1024;
+const BED_HOP_SIZE = 256;
+const BED_KEEP_LOW_HZ = 140;
+const BED_KEEP_HIGH_HZ = 7200;
 
 /** Dialogue spans where the original mix must stay silent, padded slightly so word tails are covered. */
 function buildSpeechWindows(lines: Array<{ start: number; end: number }> | undefined, duration: number): SpeechWindow[] {
@@ -106,109 +107,166 @@ function scheduleGate(
   }
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
-/** Dialogue-free stretches of the clip: the only parts where the original mix is guaranteed voice-free. */
-function gapSegments(windows: SpeechWindow[], duration: number): SpeechWindow[] {
-  const gaps: SpeechWindow[] = [];
-  let cursor = 0;
-  for (const window of windows) {
-    if (window.start - cursor >= MIN_GAP_SECONDS) gaps.push({ start: cursor, end: window.start });
-    cursor = Math.max(cursor, window.end);
-  }
-  const tail = Number.isFinite(duration) && duration > 0 ? duration - 0.04 : Number.POSITIVE_INFINITY;
-  if (tail - cursor >= MIN_GAP_SECONDS) gaps.push({ start: cursor, end: tail });
-  return gaps;
-}
-
-/**
- * Compares a separated background stem with the original mix over the dialogue-free gaps.
- * A low correlation means the stem is missing the scene's real ambience (or is mis-scaled), so it is dropped.
- */
-function matchStem(original: AudioBuffer, stem: AudioBuffer, gaps: SpeechWindow[], duration: number) {
-  const rate = original.sampleRate;
-  const ratio = stem.sampleRate / rate;
-  const regions = gaps.length > 0 ? gaps : [{ start: 0, end: Math.min(duration, original.duration) }];
-  const left = original.getChannelData(0);
-  const right = original.numberOfChannels > 1 ? original.getChannelData(1) : left;
-  const stemChannels: Float32Array[] = [];
-  for (let c = 0; c < stem.numberOfChannels; c++) stemChannels.push(stem.getChannelData(c));
-  const stride = Math.max(1, Math.floor(rate / 12000));
-  let dot = 0;
-  let stemEnergy = 0;
-  let originalEnergy = 0;
-  for (const region of regions) {
-    const from = Math.max(0, Math.floor(region.start * rate) + 200);
-    const to = Math.min(left.length, Math.ceil(region.end * rate) - 200);
-    for (let i = from; i < to; i += stride) {
-      const index = Math.floor(i * ratio);
-      if (index >= stemChannels[0].length) break;
-      const o = (left[i] + right[i]) / 2;
-      let s = 0;
-      for (const channel of stemChannels) s += channel[index];
-      s /= stemChannels.length;
-      dot += o * s;
-      stemEnergy += s * s;
-      originalEnergy += o * o;
+function fft(re: Float32Array, im: Float32Array, inverse: boolean) {
+  const size = re.length;
+  for (let i = 1, j = 0; i < size; i++) {
+    let bit = size >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      const swapRe = re[i];
+      re[i] = re[j];
+      re[j] = swapRe;
+      const swapIm = im[i];
+      im[i] = im[j];
+      im[j] = swapIm;
     }
   }
-  if (stemEnergy <= 0 || originalEnergy <= 0) return { quality: 0, gain: 1 };
-  return { quality: dot / Math.sqrt(stemEnergy * originalEnergy), gain: dot / stemEnergy };
+  for (let length = 2; length <= size; length <<= 1) {
+    const angle = ((inverse ? 2 : -2) * Math.PI) / length;
+    const stepRe = Math.cos(angle);
+    const stepIm = Math.sin(angle);
+    const half = length >> 1;
+    for (let start = 0; start < size; start += length) {
+      let curRe = 1;
+      let curIm = 0;
+      for (let k = 0; k < half; k++) {
+        const a = start + k;
+        const b = a + half;
+        const tRe = re[b] * curRe - im[b] * curIm;
+        const tIm = re[b] * curIm + im[b] * curRe;
+        re[b] = re[a] - tRe;
+        im[b] = im[a] - tIm;
+        re[a] += tRe;
+        im[a] += tIm;
+        const nextRe = curRe * stepRe - curIm * stepIm;
+        curIm = curRe * stepIm + curIm * stepRe;
+        curRe = nextRe;
+      }
+    }
+  }
+  if (inverse) {
+    for (let i = 0; i < size; i++) {
+      re[i] /= size;
+      im[i] /= size;
+    }
+  }
 }
 
 /**
- * Builds a seamless-enough ambience loop out of the clip's own dialogue-free stretches, used under the
- * dialogue when the clip has no usable separated stem so birds, room tone and score do not drop out.
+ * Removes the speech band from the original mix with an overlap-add STFT filter: bass and air stay
+ * untouched while character voices (roughly 140 Hz – 7.2 kHz) disappear. Used only when no separated
+ * stem exists; unlike looping ambience snippets it never repeats or jumps.
  */
-async function buildAmbienceLoop(original: AudioBuffer, gaps: SpeechWindow[]): Promise<AudioBuffer | null> {
-  const pieces: Array<{ start: number; length: number; at: number }> = [];
-  let cursor = 0;
-  for (const gap of gaps) {
-    const usable = Math.min(gap.end, original.duration) - gap.start - 0.06;
-    const length = Math.min(usable, MAX_BED_SEGMENT_SECONDS);
-    if (length < MIN_GAP_SECONDS) continue;
-    pieces.push({ start: gap.start + 0.03, length, at: cursor });
-    cursor += length;
-    if (cursor >= MAX_BED_TOTAL_SECONDS) break;
-  }
-  if (pieces.length === 0 || cursor < MIN_GAP_SECONDS) return null;
+function buildVoiceSuppressedBed(original: AudioBuffer): AudioBuffer {
   const channels = Math.min(2, original.numberOfChannels);
-  const loop = new OfflineAudioContext(channels, Math.max(1, Math.ceil(cursor * original.sampleRate)), original.sampleRate);
-  for (const piece of pieces) {
-    const node = loop.createBufferSource();
-    node.buffer = original;
-    const envelope = loop.createGain();
-    const fade = Math.min(BED_FADE_SECONDS, piece.length / 3);
-    envelope.gain.setValueAtTime(0, piece.at);
-    envelope.gain.linearRampToValueAtTime(1, piece.at + fade);
-    envelope.gain.setValueAtTime(1, Math.max(piece.at + fade, piece.at + piece.length - fade));
-    envelope.gain.linearRampToValueAtTime(0, piece.at + piece.length);
-    node.connect(envelope).connect(loop.destination);
-    node.start(piece.at, piece.start, piece.length);
+  const sampleRate = original.sampleRate;
+  const frames = original.length;
+  const size = BED_FFT_SIZE;
+  const hop = BED_HOP_SIZE;
+  const window = new Float32Array(size);
+  for (let i = 0; i < size; i++) window[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / size);
+  const binHz = sampleRate / size;
+  const stopFrom = Math.max(1, Math.floor(BED_KEEP_LOW_HZ / binHz));
+  const stopTo = Math.min(size / 2, Math.ceil(BED_KEEP_HIGH_HZ / binHz));
+  const bed = new OfflineAudioContext(channels, frames, sampleRate).createBuffer(channels, frames, sampleRate);
+  const re = new Float32Array(size);
+  const im = new Float32Array(size);
+
+  for (let channel = 0; channel < channels; channel++) {
+    const input = original.getChannelData(Math.min(channel, original.numberOfChannels - 1));
+    const output = bed.getChannelData(channel);
+    const weight = new Float32Array(frames);
+    for (let start = 0; start < frames; start += hop) {
+      for (let i = 0; i < size; i++) {
+        const index = start + i;
+        re[i] = index < frames ? input[index] * window[i] : 0;
+        im[i] = 0;
+      }
+      fft(re, im, false);
+      for (let bin = stopFrom; bin < stopTo; bin++) {
+        re[bin] = 0;
+        im[bin] = 0;
+        re[size - bin] = 0;
+        im[size - bin] = 0;
+      }
+      fft(re, im, true);
+      for (let i = 0; i < size; i++) {
+        const index = start + i;
+        if (index >= frames) break;
+        output[index] += re[i] * window[i];
+        weight[index] += window[i] * window[i];
+      }
+    }
+    for (let i = 0; i < frames; i++) {
+      output[i] = weight[i] > 1e-4 ? output[i] / weight[i] : 0;
+    }
   }
-  return loop.startRendering();
+  return bed;
+}
+
+/** Sums separated stems (drums, bass, other) into one backing track at unity gain. */
+function sumBuffers(buffers: AudioBuffer[]): AudioBuffer {
+  const sampleRate = buffers[0].sampleRate;
+  const channels = Math.min(2, Math.max(...buffers.map((buffer) => buffer.numberOfChannels)));
+  const length = Math.max(...buffers.map((buffer) => buffer.length));
+  const mixed = new OfflineAudioContext(channels, length, sampleRate).createBuffer(channels, length, sampleRate);
+  for (const buffer of buffers) {
+    for (let channel = 0; channel < channels; channel++) {
+      const source = buffer.getChannelData(Math.min(channel, buffer.numberOfChannels - 1));
+      const target = mixed.getChannelData(channel);
+      for (let i = 0; i < source.length; i++) target[i] += source[i];
+    }
+  }
+  return mixed;
+}
+
+async function decodeBackgroundStems(ctx: AudioContext, urls: string[] | undefined): Promise<AudioBuffer | null> {
+  if (!urls || urls.length === 0) return null;
+  const decoded = await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) return null;
+        return await ctx.decodeAudioData(await response.arrayBuffer());
+      } catch {
+        return null;
+      }
+    }),
+  );
+  const stems = decoded.filter((buffer): buffer is AudioBuffer => Boolean(buffer));
+  if (stems.length === 0) return null;
+  return stems.length === 1 ? stems[0] : sumBuffers(stems);
 }
 
 interface AmbiencePlan {
   ambienceBuffer: AudioBuffer | null;
   ambienceGain: number;
   ambienceLoop: boolean;
-  /** Raw original mix: only audible in the gaps between dialogue lines. */
+  /** Raw original mix: only audible in the gaps between dialogue lines when no separated stem exists. */
   rawEvents: Array<[number, number]>;
-  /** Background stem or gap-built bed: only audible inside the dialogue windows. */
+  /** Background bed: only audible inside the dialogue windows when no separated stem exists. */
   ambienceEvents: Array<[number, number]>;
 }
 
-async function planAmbience(
+function planAmbience(
   originalBuffer: AudioBuffer | null,
   backgroundBuffer: AudioBuffer | null,
   lines: MergeOptions["lines"],
   duration: number,
-): Promise<AmbiencePlan> {
+): AmbiencePlan {
+  if (backgroundBuffer) {
+    // Separated stems already hold the scene's music and effects without the voices: they play for the
+    // whole clip at their own level and the original mix never plays, so no character voice can leak.
+    return {
+      ambienceBuffer: backgroundBuffer,
+      ambienceGain: 1,
+      ambienceLoop: false,
+      rawEvents: [],
+      ambienceEvents: [[0, 1]],
+    };
+  }
   const windows = buildSpeechWindows(lines, duration);
-  const gaps = gapSegments(windows, duration);
   const rawEvents: Array<[number, number]> = [];
   const ambienceEvents: Array<[number, number]> = [];
   let cursor = 0;
@@ -218,23 +276,8 @@ async function planAmbience(
     cursor = Math.max(cursor, window.end);
   }
   if (Number.isFinite(duration) && duration - cursor > 0.005) rawEvents.push([cursor, 1]);
-
-  let ambienceBuffer: AudioBuffer | null = null;
-  let ambienceGain = 1;
-  let ambienceLoop = false;
-  if (backgroundBuffer) {
-    const match = originalBuffer ? matchStem(originalBuffer, backgroundBuffer, gaps, duration) : null;
-    if (!match || match.quality >= STEM_MIN_QUALITY) {
-      ambienceBuffer = backgroundBuffer;
-      ambienceGain = match ? clamp(match.gain * 1.15, 0.9, STEM_MAX_GAIN) : 1;
-    }
-  }
-  if (!ambienceBuffer && originalBuffer) {
-    ambienceBuffer = await buildAmbienceLoop(originalBuffer, gaps);
-    ambienceGain = 0.95;
-    ambienceLoop = true;
-  }
-  return { ambienceBuffer, ambienceGain, ambienceLoop, rawEvents, ambienceEvents };
+  const ambienceBuffer = originalBuffer ? buildVoiceSuppressedBed(originalBuffer) : null;
+  return { ambienceBuffer, ambienceGain: 1, ambienceLoop: false, rawEvents, ambienceEvents };
 }
 
 function drawWatermark(
@@ -272,7 +315,7 @@ function once(target: EventTarget, event: string) {
   });
 }
 
-async function loadVideoBlob(videoUrl: string, onProgress?: (ratio: number) => void) {
+export async function downloadClipVideo(videoUrl: string, onProgress?: (ratio: number) => void) {
   if (isRemoteMediaUrl(videoUrl)) return fetchRemoteVideoBlob(videoUrl, onProgress);
   const response = await fetch(videoUrl);
   if (!response.ok) throw new Error("Video indirilemedi.");
@@ -295,7 +338,7 @@ async function decodeBuffer(ctx: AudioContext, blob: Blob) {
  */
 async function remuxDub(
   videoBlob: Blob,
-  { backgroundUrl, takes, lines, watermark, onProgress }: Omit<MergeOptions, "videoUrl" | "audioContext">,
+  { backgroundStems, takes, lines, watermark, onProgress }: Omit<MergeOptions, "videoUrl" | "videoBlob" | "audioContext">,
   ctx: AudioContext,
 ): Promise<MergeOutput> {
   const mb = await import("mediabunny");
@@ -317,15 +360,10 @@ async function remuxDub(
   );
 
   const [backgroundBuffer, originalBuffer] = await Promise.all([
-    backgroundUrl
-      ? fetch(backgroundUrl)
-          .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("Arka plan sesi indirilemedi."))))
-          .then((data) => ctx.decodeAudioData(data))
-          .catch(() => null)
-      : Promise.resolve(null),
+    decodeBackgroundStems(ctx, backgroundStems),
     decodeBuffer(ctx, videoBlob).catch(() => null),
   ]);
-  const plan = await planAmbience(originalBuffer, backgroundBuffer, lines, duration);
+  const plan = planAmbience(originalBuffer, backgroundBuffer, lines, duration);
   onProgress?.(0.25);
 
   const offline = new OfflineAudioContext(2, Math.max(1, Math.ceil(duration * MIX_SAMPLE_RATE)), MIX_SAMPLE_RATE);
@@ -342,8 +380,8 @@ async function remuxDub(
     raw.start(0);
   }
   if (plan.ambienceBuffer) {
-    // Under the dialogue: the separated stem when it matches the scene, otherwise a bed built from
-    // the clip's own dialogue-free stretches. The original voice is never part of this signal.
+    // Under the dialogue: the separated stems play for the whole clip; without them only a
+    // voice-band-suppressed bed fills the dialogue windows. The original voice is never part of this signal.
     const ambience = offline.createBufferSource();
     ambience.buffer = plan.ambienceBuffer;
     ambience.loop = plan.ambienceLoop;
@@ -487,7 +525,7 @@ async function remuxDub(
  */
 async function recordDub(
   videoBlob: Blob,
-  { backgroundUrl, takes, lines, watermark, onProgress }: Omit<MergeOptions, "videoUrl" | "audioContext">,
+  { backgroundStems, takes, lines, watermark, onProgress }: Omit<MergeOptions, "videoUrl" | "videoBlob" | "audioContext">,
   ctx: AudioContext,
 ): Promise<MergeOutput> {
   const mimeType = pickVideoMime();
@@ -517,15 +555,10 @@ async function recordDub(
       })),
     );
     const [backgroundBuffer, originalBuffer] = await Promise.all([
-      backgroundUrl
-        ? fetch(backgroundUrl)
-            .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("Arka plan sesi indirilemedi."))))
-            .then((data) => ctx.decodeAudioData(data))
-            .catch(() => null)
-        : Promise.resolve(null),
+      decodeBackgroundStems(ctx, backgroundStems),
       decodeBuffer(ctx, videoBlob).catch(() => null),
     ]);
-    const plan = await planAmbience(originalBuffer, backgroundBuffer, lines, video.duration);
+    const plan = planAmbience(originalBuffer, backgroundBuffer, lines, video.duration);
 
     const canvas = document.createElement("canvas");
     canvas.width = video.videoWidth || 1280;
@@ -653,7 +686,7 @@ export async function mergeDub(options: MergeOptions): Promise<MergeOutput> {
   const ctx = options.audioContext ?? new AudioContext();
   try {
     await ctx.resume().catch(() => {});
-    const videoBlob = await loadVideoBlob(options.videoUrl, (ratio) => options.onProgress?.(ratio * 0.12));
+    const videoBlob = options.videoBlob ?? (await downloadClipVideo(options.videoUrl, (ratio) => options.onProgress?.(ratio * 0.12)));
     try {
       return await remuxDub(videoBlob, options, ctx);
     } catch {
