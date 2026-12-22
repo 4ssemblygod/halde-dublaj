@@ -1,6 +1,6 @@
 {
  "source": "https://dublasana.com/api/catalog",
- "generatedAt": "2026-12-21T19:01:25.079Z",
+ "generatedAt": "2026-12-22T19:04:31.445Z",
  "records": [
   {
    "id": "8fbe1dc7be7541c4abb40900fa12f899",
@@ -974,6 +974,283 @@
      "start": 55.62,
      "end": 59.76,
      "text": "İyi burak, götüne pamuk tıkadıkları zamanda.. Hee edersin."
+    }
+   ]
+  },
+  {
+   "id": "29d251a349164378896c0bf74b2e6286",
+   "title": "lv_0_20261217113126",
+   "duration": 85.267,
+   "creator": "Umut Yılmaz",
+   "videoUrl": "https://dublasana.com/api/catalog/29d251a349164378896c0bf74b2e6286/video.mp4",
+   "coverUrl": "https://dublasana.com/api/catalog/29d251a349164378896c0bf74b2e6286/thumbnail",
+   "sourceUrl": "https://dublasana.com/",
+   "characters": [
+    "sid",
+    "anne 1",
+    "Anne 2",
+    "Çocuk 1",
+    "Çocuk 2"
+   ],
+   "lines": [
+    {
+     "id": "auto-0",
+     "character": "sid",
+     "start": 0,
+     "end": 2.32,
+     "text": "Üzgünüm ama oraya giremezsiniz."
+    },
+    {
+     "id": "auto-1",
+     "character": "sid",
+     "start": 2.72,
+     "end": 4.24,
+     "text": "Orası çocuklar için."
+    },
+    {
+     "id": "auto-2",
+     "character": "sid",
+     "start": 6,
+     "end": 7.1,
+     "text": "Bir dakika."
+    },
+    {
+     "id": "auto-3",
+     "character": "sid",
+     "start": 7.34,
+     "end": 8.4,
+     "text": "Hiç çocuksunuz."
+    },
+    {
+     "id": "auto-4",
+     "character": "sid",
+     "start": 11.2,
+     "end": 13.48,
+     "text": "Şakın bir şey kırmayın cız."
+    },
+    {
+     "id": "auto-5",
+     "character": "Çocuk 1",
+     "start": 14.95,
+     "end": 17.02,
+     "text": "Miskinciz oyun parka açıldı dede."
+    },
+    {
+     "id": "auto-6",
+     "character": "Çocuk 1",
+     "start": 17.02,
+     "end": 17.65,
+     "text": "Koşun."
+    },
+    {
+     "id": "auto-7",
+     "character": "sid",
+     "start": 19.24,
+     "end": 21.36,
+     "text": "Hayır durun herkes değil."
+    },
+    {
+     "id": "auto-8",
+     "character": "sid",
+     "start": 26.67,
+     "end": 28.4,
+     "text": "Yo yo yo Sakın ona dokunma."
+    },
+    {
+     "id": "auto-9",
+     "character": "Çocuk 2",
+     "start": 33.2,
+     "end": 34.6,
+     "text": "Yaşasın"
+    },
+    {
+     "id": "auto-10",
+     "character": "anne 1",
+     "start": 34.8,
+     "end": 36.1,
+     "text": "Ay Bunlar da neyin nesi"
+    },
+    {
+     "id": "auto-11",
+     "character": "Çocuk 2",
+     "start": 36.1,
+     "end": 38,
+     "text": "Kime ne çok eğleniyoruz"
+    },
+    {
+     "id": "auto-12",
+     "character": "sid",
+     "start": 38,
+     "end": 38.9,
+     "text": "Çekme kuyruğunu"
+    },
+    {
+     "id": "auto-13",
+     "character": "Çocuk 1",
+     "start": 38.9,
+     "end": 40.9,
+     "text": "Anne benimle paylaşmıyor"
+    },
+    {
+     "id": "auto-14",
+     "character": "Anne 2",
+     "start": 41,
+     "end": 41.8,
+     "text": "Ne bakıyorsun öyle"
+    },
+    {
+     "id": "auto-15",
+     "character": "Anne 2",
+     "start": 41.8,
+     "end": 42.5,
+     "text": "Bir şey yapsana"
+    },
+    {
+     "id": "auto-16",
+     "character": "sid",
+     "start": 42.5,
+     "end": 42.9,
+     "text": "Nedenmiş"
+    },
+    {
+     "id": "auto-17",
+     "character": "sid",
+     "start": 42.9,
+     "end": 44.2,
+     "text": "Önce benim yavrum buldu"
+    },
+    {
+     "id": "auto-18",
+     "character": "Çocuk 2",
+     "start": 44.2,
+     "end": 45,
+     "text": "Ben buldum"
+    },
+    {
+     "id": "auto-19",
+     "character": "sid",
+     "start": 45,
+     "end": 46,
+     "text": "O buldu"
+    },
+    {
+     "id": "auto-20",
+     "character": "Çocuk 2",
+     "start": 46,
+     "end": 46.5,
+     "text": "Ben buldum"
+    },
+    {
+     "id": "224ee7100970451d",
+     "character": "sid",
+     "start": 46.5,
+     "end": 47.2,
+     "text": "O buldu"
+    },
+    {
+     "id": "471b1ffcabc44341",
+     "character": "Çocuk 2",
+     "start": 47.2,
+     "end": 48.3,
+     "text": "Ben buldum"
+    },
+    {
+     "id": "fc400fc595f944e6",
+     "character": "sid",
+     "start": 48.3,
+     "end": 49.9,
+     "text": "Yalancı sana kimse inanmaz"
+    },
+    {
+     "id": "d264f72512694f7c",
+     "character": "anne 1",
+     "start": 49.9,
+     "end": 50.7,
+     "text": "Sen ne biçim"
+    },
+    {
+     "id": "9ace0083999b477d",
+     "character": "anne 1",
+     "start": 50.7,
+     "end": 51.6,
+     "text": "bir annesin ya"
+    },
+    {
+     "id": "fd502f490add4170",
+     "character": "sid",
+     "start": 51.7,
+     "end": 53.7,
+     "text": "Üç çocuklu bekar bir anneyim"
+    },
+    {
+     "id": "e28af39e73d04e2e",
+     "character": "sid",
+     "start": 53.8,
+     "end": 55.8,
+     "text": "biraz anlayışlı olsanız ölür müsünüz ?"
+    },
+    {
+     "id": "bbe8c94fe1f1432c",
+     "character": "Çocuk 1",
+     "start": 55.9,
+     "end": 57.2,
+     "text": "ya dur yapmasana"
+    },
+    {
+     "id": "de6065dcd3e14180",
+     "character": "Çocuk 1",
+     "start": 57.3,
+     "end": 59.4,
+     "text": "Bırak yapma ya aaaaa"
+    },
+    {
+     "id": "c87f16f4805440eb",
+     "character": "sid",
+     "start": 58.6,
+     "end": 59.7,
+     "text": "Hayır yapma"
+    },
+    {
+     "id": "bc25e1cae1ae4501",
+     "character": "Çocuk 2",
+     "start": 59.9,
+     "end": 63.6,
+     "text": "Dur dedim dursana aaaaaaaaaaaa"
+    },
+    {
+     "id": "a6ee44981637470a",
+     "character": "Anne 2",
+     "start": 63.8,
+     "end": 64.5,
+     "text": "ranıltttt"
+    },
+    {
+     "id": "c5047cf6a3d84a9b",
+     "character": "sid",
+     "start": 64.5,
+     "end": 67.5,
+     "text": "Ay yazık oldu ya"
+    },
+    {
+     "id": "0b9ef3c483214a40",
+     "character": "sid",
+     "start": 71,
+     "end": 74,
+     "text": "dur dur dur dur"
+    },
+    {
+     "id": "09dc597281364100",
+     "character": "anne 1",
+     "start": 77.8,
+     "end": 79.2,
+     "text": "Dayan küçük jonny"
+    },
+    {
+     "id": "d43ea6078b3c4d1d",
+     "character": "Çocuk 1",
+     "start": 79.3,
+     "end": 82.3,
+     "text": "Ya uğraşıyorum işte yaaa. Durr"
     }
    ]
   },

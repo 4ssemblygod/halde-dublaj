@@ -71,9 +71,9 @@ export function ClipCard({ clip }: { clip: Clip }) {
             </a>
           )}
         </div>
-        <div className="mt-auto flex items-center justify-between gap-3">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
               <MessageSquareQuote className="size-4" aria-hidden="true" />
               {segmentCount === null ? "Analiz bekleniyor" : `${segmentCount} replik`}
               {speakerCount !== null && <span>· {speakerCount} kişi</span>}

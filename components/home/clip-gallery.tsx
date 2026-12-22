@@ -9,25 +9,37 @@ import { ClipCard } from "./clip-card";
 
 type Filter = "Tümü" | Category;
 const FILTERS: Filter[] = ["Tümü", ...CATEGORIES];
-const PAGE_SIZE = 24;
 
 export function ClipGallery({ sampleClips }: { sampleClips: Clip[] }) {
   const userClips = useUserClips();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("Tümü");
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const clips = useMemo(() => {
+  const allClips = useMemo(() => [...userClips, ...sampleClips], [userClips, sampleClips]);
+
+  const matchingQuery = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr");
-    return [...userClips, ...sampleClips].filter((clip) => {
-      if (filter !== "Tümü" && clip.category !== filter) return false;
-      if (!q) return true;
+    if (!q) return allClips;
+    return allClips.filter((clip) => {
       const haystack = [clip.title, clip.description, ...clip.lines.map((l) => `${l.character} ${l.text}`)]
         .join(" ")
         .toLocaleLowerCase("tr");
       return haystack.includes(q);
     });
-  }, [query, filter, userClips, sampleClips]);
+  }, [query, allClips]);
+
+  const counts = useMemo(() => {
+    const result: Record<Filter, number> = { Tümü: matchingQuery.length } as Record<Filter, number>;
+    for (const category of CATEGORIES) {
+      result[category] = matchingQuery.filter((clip) => clip.category === category).length;
+    }
+    return result;
+  }, [matchingQuery]);
+
+  const clips = useMemo(
+    () => (filter === "Tümü" ? matchingQuery : matchingQuery.filter((clip) => clip.category === filter)),
+    [matchingQuery, filter],
+  );
 
   return (
     <section id="klipler" className="scroll-mt-16">
@@ -48,10 +60,7 @@ export function ClipGallery({ sampleClips }: { sampleClips: Clip[] }) {
             <input
               type="search"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setVisibleCount(PAGE_SIZE);
-              }}
+              onChange={(e) => setQuery(e.target.value)}
               placeholder="Klip, karakter veya replik ara…"
               className="h-11 w-full rounded-lg border border-border bg-card pr-3 pl-9 text-sm placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
             />
@@ -64,45 +73,32 @@ export function ClipGallery({ sampleClips }: { sampleClips: Clip[] }) {
               key={f}
               type="button"
               aria-pressed={filter === f}
-              onClick={() => {
-                setFilter(f);
-                setVisibleCount(PAGE_SIZE);
-              }}
+              onClick={() => setFilter(f)}
               className={cn(
-                "h-9 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                "inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-ring",
                 filter === f
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-card text-muted-foreground hover:text-foreground",
               )}
             >
               {f}
+              <span className="text-xs tabular-nums opacity-70">{counts[f]}</span>
             </button>
           ))}
         </div>
 
         {clips.length > 0 ? (
           <>
+            <p className="text-sm text-muted-foreground" role="status">
+              {filter === "Tümü" ? `${clips.length} klip` : `${filter} · ${clips.length} klip`}
+            </p>
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {clips.slice(0, visibleCount).map((clip) => (
+              {clips.map((clip) => (
                 <li key={clip.id}>
                   <ClipCard clip={clip} />
                 </li>
               ))}
             </ul>
-            {clips.length > visibleCount && (
-              <div className="flex flex-col items-center gap-2">
-                <p className="text-sm text-muted-foreground">
-                  {clips.length} klipten {visibleCount} tanesi gösteriliyor
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                  className="h-11 rounded-lg border border-border bg-card px-6 text-sm font-semibold transition-colors hover:border-primary/60 focus-visible:outline-2 focus-visible:outline-ring"
-                >
-                  Daha fazla göster
-                </button>
-              </div>
-            )}
           </>
         ) : (
           <p className="rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground">
